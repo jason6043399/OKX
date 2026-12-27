@@ -1,0 +1,3127 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="dark"><head><script>(function(){
+function slug(s){
+  try{return s.trim().toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu,'').replace(/\s+/g,'-');}
+  catch(e){return s.trim().toLowerCase().replace(/[^a-z0-9\s_-]/g,'').replace(/\s+/g,'-');}
+}
+function findHashTarget(hash){
+  if(!hash||hash==='#')return null;
+  var raw=hash.charAt(0)==='#'?hash.slice(1):hash;
+  var dec=raw;
+  try{dec=decodeURIComponent(raw);}catch(e){}
+  var el=document.getElementById(raw)||document.getElementById(dec);
+  if(el)return el;
+  try{
+    if(typeof CSS!=='undefined'&&CSS.escape){
+      el=document.querySelector('[name="'+CSS.escape(raw)+'"]')||
+         document.querySelector('[name="'+CSS.escape(dec)+'"]');
+    }else{
+      var named=document.getElementsByName(raw);
+      if(named&&named.length>0)return named[0];
+    }
+  }catch(e){}
+  if(el)return el;
+  var targetSlug=slug(dec);
+  if(targetSlug){
+    var headings=document.querySelectorAll('h1,h2,h3,h4,h5,h6');
+    for(var i=0;i<headings.length;i++){
+      if(slug(headings[i].textContent||'')===targetSlug)return headings[i];
+    }
+  }
+  return null;
+}
+function getInPageHash(a,href){
+  if(href.charAt(0)==='#')return href;
+  try{
+    var u=new URL(href,window.location.href);
+    if(u.hash&&u.origin===window.location.origin&&u.pathname===window.location.pathname){
+      return u.hash;
+    }
+  }catch(e){}
+  return null;
+}
+function findAnchor(target){
+  var el=target instanceof Element?target:(target&&target.parentElement?target.parentElement:null);
+  return el&&typeof el.closest==='function'?el.closest('a'):null;
+}
+function configureAnchor(a){
+  var href=a.getAttribute('href');
+  if(!href||href.trim().toLowerCase().indexOf('javascript:')===0||a.hasAttribute('download'))return;
+  if(getInPageHash(a,href)!==null)return;
+  var t=a.getAttribute('target');
+  if(!t||t.toLowerCase()!=='_blank'){a.setAttribute('target','_blank');}
+  if(!a.getAttribute('rel')){a.setAttribute('rel','noopener noreferrer');}
+}
+function configureAllAnchors(){
+  var anchors=document.querySelectorAll('a[href]');
+  for(var i=0;i<anchors.length;i++){configureAnchor(anchors[i]);}
+}
+if(document.readyState==='loading'){
+  document.addEventListener('DOMContentLoaded',configureAllAnchors,{once:true});
+}else{
+  configureAllAnchors();
+}
+document.addEventListener('click',function(event){
+  var a=findAnchor(event.target);
+  if(a)configureAnchor(a);
+},{capture:true});
+document.addEventListener('click',function(event){
+  if(event.defaultPrevented)return;
+  var a=findAnchor(event.target);
+  if(!a)return;
+  var href=a.getAttribute('href');
+  if(!href||href.trim().toLowerCase().indexOf('javascript:')===0||a.hasAttribute('download'))return;
+  var hash=getInPageHash(a,href);
+  if(hash===null)return;
+  event.preventDefault();
+  if(hash==='#'){window.scrollTo({top:0,behavior:'smooth'});return;}
+  var targetEl=findHashTarget(hash);
+  if(targetEl){targetEl.scrollIntoView({behavior:'smooth',block:'start'});}
+});
+})();</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+
+  <!-- iOS 原生全螢幕桌面 Web App (PWA) 核心宣告 -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="OKX狙擊雷達">
+  <meta name="application-name" content="OKX狙擊雷達">
+  <meta name="theme-color" content="#07090c">
+
+  <title>OKX 實盤即時量化狙擊雷達 Pro | iOS PWA v3.3</title>
+
+  <!-- 毫秒級動態繪製 180x180 高解析 iPhone 桌面專屬 App 圖示與 PWA Manifest -->
+  <script>
+    window.__RADAR_BOOT_TS__ = performance.now();
+    window.__APP_VERSION__ = 'v3.3-iPhone';
+
+    (function setupIosAppIconAndManifest() {
+      try {
+        const c = document.createElement('canvas');
+        c.width = 180;
+        c.height = 180;
+        const ctx = c.getContext('2d');
+
+        const bgGrad = ctx.createLinearGradient(0, 0, 180, 180);
+        bgGrad.addColorStop(0, '#0b111a');
+        bgGrad.addColorStop(1, '#05070a');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, 180, 180);
+
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.22)';
+        ctx.lineWidth = 2;
+        [42, 68].forEach(r => {
+          ctx.beginPath();
+          ctx.arc(90, 84, r, 0, Math.PI * 2);
+          ctx.stroke();
+        });
+
+        ctx.strokeStyle = 'rgba(0, 192, 118, 0.45)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(90, 14); ctx.lineTo(90, 154);
+        ctx.moveTo(20, 84); ctx.lineTo(160, 84);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#ff4d4f';
+        ctx.fillStyle = '#ff4d4f';
+        ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(56, 56); ctx.lineTo(56, 122); ctx.stroke();
+        ctx.fillRect(46, 72, 20, 32);
+
+        ctx.strokeStyle = '#00c076';
+        ctx.fillStyle = '#00c076';
+        ctx.beginPath(); ctx.moveTo(90, 42); ctx.lineTo(90, 126); ctx.stroke();
+        ctx.fillRect(79, 54, 22, 52);
+
+        ctx.beginPath(); ctx.moveTo(124, 28); ctx.lineTo(124, 102); ctx.stroke();
+        ctx.fillRect(113, 38, 22, 48);
+
+        ctx.fillStyle = '#38bdf8';
+        ctx.font = '900 21px system-ui, -apple-system, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('SNIPER PRO', 90, 162);
+
+        const iconPng = c.toDataURL('image/png');
+
+        const touchIcon = document.createElement('link');
+        touchIcon.rel = 'apple-touch-icon';
+        touchIcon.sizes = '180x180';
+        touchIcon.href = iconPng;
+        touchIcon.setAttribute('data-dyn-pwa', '1');
+        document.head.appendChild(touchIcon);
+
+        const favIcon = document.createElement('link');
+        favIcon.rel = 'icon';
+        favIcon.type = 'image/png';
+        favIcon.href = iconPng;
+        favIcon.setAttribute('data-dyn-pwa', '1');
+        document.head.appendChild(favIcon);
+
+        const manifestObj = {
+          name: 'OKX 實盤即時量化狙擊雷達 Pro',
+          short_name: 'OKX狙擊雷達',
+          description: 'SMC 機構訂單塊 × 流動性獵殺 × 即時 CVD 訂單流實盤狙擊終端',
+          display: 'standalone',
+          orientation: 'portrait-primary',
+          background_color: '#07090c',
+          theme_color: '#07090c',
+          icons: [
+            { src: iconPng, sizes: '180x180', type: 'image/png', purpose: 'any maskable' }
+          ]
+        };
+        const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+        const manifestLink = document.createElement('link');
+        manifestLink.rel = 'manifest';
+        manifestLink.href = URL.createObjectURL(blob);
+        manifestLink.setAttribute('data-dyn-pwa', '1');
+        document.head.appendChild(manifestLink);
+      } catch (_) {}
+    })();
+
+    window.applyTailwindCfg = function () {
+      if (typeof window.tailwind !== 'undefined') {
+        window.tailwind.config = {
+          darkMode: 'class',
+          theme: {
+            extend: {
+              fontFamily: {
+                sans: ['system-ui', '-apple-system', 'BlinkMacSystemFont', '"PingFang TC"', '"Microsoft JhengHei"', 'sans-serif'],
+                mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
+              },
+              colors: {
+                okx: {
+                  bg: '#07090c',
+                  panel: '#0e1218',
+                  card: '#141a23',
+                  border: '#222b38',
+                  green: '#00c076',
+                  red: '#ff4d4f',
+                  cyan: '#38bdf8',
+                  gold: '#f59e0b',
+                  purple: '#c084fc'
+                }
+              }
+            }
+          }
+        };
+      }
+    };
+  </script>
+  <script src="https://cdn.tailwindcss.com" async="" onload="window.applyTailwindCfg()"></script>
+
+  <style id="core-styles">
+    *, *::before, *::after { box-sizing: border-box; }
+    .hidden { display: none !important; }
+
+    :root {
+      --sat: env(safe-area-inset-top, 0px);
+      --sab: env(safe-area-inset-bottom, 0px);
+    }
+
+    :where(body) {
+      margin: 0;
+      background-color: #07090c;
+      color: #e5e7eb;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif;
+      overflow-x: hidden;
+      padding-bottom: calc(0.5rem + var(--sab));
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+    }
+
+    .ios-safe-header {
+      padding-top: calc(0.5rem + var(--sat));
+    }
+
+    :where(.bg-okx-bg) { background-color: #07090c; }
+    :where(.bg-okx-panel) { background-color: #0e1218; }
+    :where(.bg-okx-card) { background-color: #141a23; }
+    :where(.border-okx-border) { border-color: #222b38; }
+    :where(.border) { border: 1px solid #222b38; }
+    :where(.text-okx-green) { color: #00c076; }
+    :where(.text-okx-red) { color: #ff4d4f; }
+    :where(.rounded-2xl) { border-radius: 1rem; }
+    :where(.rounded-xl) { border-radius: 0.75rem; }
+    :where(.rounded-lg) { border-radius: 0.5rem; }
+    :where(.p-3) { padding: 0.75rem; }
+    :where(.p-4) { padding: 1rem; }
+    :where(.flex) { display: flex; }
+    :where(.grid) { display: grid; }
+    :where(.gap-2) { gap: 0.5rem; }
+    :where(.gap-3) { gap: 0.75rem; }
+    :where(button) {
+      cursor: pointer;
+      font-family: inherit;
+      background-color: #141a23;
+      color: #e5e7eb;
+      border: 1px solid #222b38;
+      border-radius: 0.5rem;
+    }
+    :where(input, select) {
+      background-color: #07090c;
+      color: #ffffff;
+      border: 1px solid #222b38;
+      border-radius: 0.5rem;
+      padding: 0.35rem 0.5rem;
+      font-family: inherit;
+      font-size: 16px;
+    }
+    @media (min-width: 640px) {
+      :where(input, select) { font-size: 13px; }
+    }
+
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: #07090c; }
+    ::-webkit-scrollbar-thumb { background: #222b38; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #37455a; }
+
+    .radar-chart-box {
+      position: relative;
+      width: 100%;
+      height: 360px;
+      min-height: 340px;
+      background-color: #07090c;
+    }
+    @media (min-width: 768px) {
+      .radar-chart-box { height: 470px; }
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: pan-y;
+    }
+
+    @keyframes flashUp {
+      0% { background-color: rgba(0, 192, 118, 0.28); }
+      100% { background-color: transparent; }
+    }
+    @keyframes flashDown {
+      0% { background-color: rgba(255, 77, 79, 0.28); }
+      100% { background-color: transparent; }
+    }
+    .tick-up { animation: flashUp 0.45s ease-out; }
+    .tick-down { animation: flashDown 0.45s ease-out; }
+
+    @keyframes radarPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.92); }
+    }
+    .pulse-dot { animation: radarPulse 1.6s infinite; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-okx-bg text-gray-200 antialiased selection:bg-emerald-500 selection:text-black">
+
+  <!-- 全域無阻塞 Toast 通知容器 -->
+  <div id="toast-container" class="fixed bottom-5 right-4 left-4 sm:left-auto z-50 flex flex-col gap-2 pointer-events-none sm:max-w-sm"></div>
+
+  <!-- ========================================================= -->
+  <!-- 📲 純 iPhone 手機免電腦安裝與一鍵熱更新中心 Modal -->
+  <!-- ========================================================= -->
+  <div id="ios-pwa-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-5 overflow-y-auto">
+    <div class="bg-okx-panel border border-sky-500/50 rounded-2xl max-w-xl w-full p-4 sm:p-5 space-y-3.5 shadow-2xl my-auto max-h-[92vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-2 border-b border-okx-border pb-3">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-lg">📱</span>
+            <h2 class="text-sm sm:text-base font-extrabold text-white">純 iPhone 免電腦變身桌面 App 精靈</h2>
+            <span id="pwa-mode-pill" class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-sky-500/20 text-sky-300 border border-sky-500/30">偵測環境中</span>
+          </div>
+          <p class="text-[11px] text-gray-400 mt-1">全程只用 iPhone Safari 複製貼上即可完成，無需電腦、零資安風險、支援永久熱更新！</p>
+        </div>
+        <button type="button" id="btn-close-pwa-modal" class="px-2.5 py-1 rounded-lg bg-okx-card border border-okx-border text-gray-300 hover:text-white text-xs font-bold shrink-0">✕ 關閉</button>
+      </div>
+
+      <!-- 核心大按鈕：純手機一鍵複製整套 App 程式碼 (100% 相容 Gemini App 內建預覽) -->
+      <div class="bg-emerald-950/30 border border-emerald-500/40 rounded-2xl p-3.5 space-y-2.5">
+        <div class="text-xs font-extrabold text-emerald-300">👇 第 1 步：點下方綠色按鈕複製整包 App 程式碼</div>
+        <button type="button" id="btn-copy-full-html" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-emerald-500 to-sky-500 text-black font-black text-xs sm:text-sm shadow-lg shadow-emerald-500/20 active:scale-[0.99] transition flex items-center justify-center gap-2">
+          <span>📋 手機專用：一鍵複製完整 App 程式碼</span>
+        </button>
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <span class="text-[11px] text-gray-400">或想直接存成檔案上傳：</span>
+          <button type="button" id="btn-export-index-html" class="px-2.5 py-1 rounded-lg bg-okx-card border border-okx-border text-sky-300 text-[11px] font-bold">
+            📤 存成 index.html 至「檔案」
+          </button>
+        </div>
+      </div>
+
+      <!-- 純手機 3 步手把手清單 -->
+      <div class="bg-okx-bg border border-okx-border rounded-2xl p-3.5 space-y-2.5 text-xs leading-relaxed">
+        <div class="font-extrabold text-sky-300">👇 第 2 步：打開 iPhone 的 Safari 照這 3 小步貼上（終身只做一次）</div>
+
+        <div class="p-2.5 rounded-xl bg-okx-panel border border-okx-border/80">
+          <span class="font-bold text-white">① 建專案：</span>用 Safari 打開 <span class="font-mono text-sky-300">github.com</span> 註冊登入 ➔ 點右上角 <code class="px-1 rounded bg-black text-white">＋</code> 選 <strong class="text-white">New repository</strong> ➔ 名稱填 <code class="px-1.5 py-0.5 rounded bg-black text-emerald-300 font-mono">okx</code>、選 <strong class="text-white">Public</strong>、務必開啟 <strong class="text-amber-300">Add a README file</strong> ➔ 點底部綠鈕建立。
+        </div>
+
+        <div class="p-2.5 rounded-xl bg-okx-panel border border-okx-border/80">
+          <span class="font-bold text-white">② 貼程式碼：</span>點檔案列表上方的 <code class="px-1 rounded bg-black text-white">＋</code> (或 <code class="px-1 rounded bg-black text-white">Add file</code>) ➔ <strong class="text-white">Create new file</strong> ➔ 檔名輸入全小寫 <code class="px-1.5 py-0.5 rounded bg-black text-emerald-300 font-mono font-bold">index.html</code>（注意開頭 <code class="font-mono">i</code> 不可大寫！）➔ 在下方大框點兩下選「<strong class="text-emerald-300">貼上</strong>」➔ 點右上角綠鈕 <strong class="text-white">Commit changes</strong> 兩次儲存。
+        </div>
+
+        <div class="p-2.5 rounded-xl bg-okx-panel border border-okx-border/80">
+          <span class="font-bold text-white">③ 開網址加桌面：</span>把頂部選單往左滑到底點 <strong class="text-white">⚙️ Settings</strong> ➔ 點 <strong class="text-white">Pages</strong> ➔ 把 Branch 的 <code class="font-mono text-gray-300">None</code> 改選 <strong class="text-sky-300">main</strong> 並按 <strong class="text-white">Save</strong>。等 1 分鐘重整頁面，點開跳出的 <code class="font-mono text-emerald-300">https://你的帳號.github.io/okx/</code> ➔ 點 Safari 底部 <strong class="text-amber-300">分享 📤 ➔ 加入主畫面</strong>！
+        </div>
+      </div>
+
+      <!-- 專屬 GitHub 一鍵直達更新器（輸入一次帳號，日後 1 秒跳轉編輯） -->
+      <div class="bg-okx-bg border border-purple-500/30 rounded-2xl p-3.5 space-y-2">
+        <div class="text-xs font-bold text-purple-300">⚡ 日後手機 30 秒快速更新捷徑（選填你的 GitHub 帳號）</div>
+        <div class="flex items-center gap-2">
+          <input id="gh-username-input" type="text" placeholder="輸入你的 GitHub 帳號 (如 wang88)" class="flex-1 bg-okx-panel border border-okx-border rounded-xl px-2.5 py-1.5 text-xs font-mono text-white">
+          <button type="button" id="btn-save-gh-user" class="px-3 py-1.5 rounded-xl bg-purple-500/20 border border-purple-500/40 text-purple-200 text-xs font-bold shrink-0">記憶帳號</button>
+        </div>
+        <div id="gh-quick-links" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 text-center">
+          <a id="link-gh-edit" href="#" target="_blank" rel="noopener" class="py-2 px-2.5 rounded-xl bg-purple-500/20 border border-purple-500/40 text-purple-200 text-[11px] font-bold block no-underline">
+            ✏️ 一鍵跳轉 GitHub 貼上新版程式碼
+          </a>
+          <a id="link-gh-live" href="#" target="_blank" rel="noopener" class="py-2 px-2.5 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-200 text-[11px] font-bold block no-underline">
+            🌐 打開我的專屬 App 網址
+          </a>
+        </div>
+      </div>
+
+      <!-- App 內一鍵熱更新重載器 -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-okx-border">
+        <div class="text-[11px] text-gray-400">
+          版本：<strong class="font-mono text-emerald-400">PRO v3.3-iPhone</strong>（貼上新版後點右側套用）
+        </div>
+        <button type="button" id="btn-ota-hot-reload" class="px-3 py-1.5 rounded-xl bg-sky-500/20 border border-sky-500/50 text-sky-300 hover:bg-sky-500/30 text-xs font-bold transition">
+          🔄 強制拉取雲端最新熱更新
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 頂部實盤狀態與 iOS 安全區導覽列 -->
+  <!-- ========================================================= -->
+  <header class="ios-safe-header sticky top-0 z-30 bg-okx-panel/95 backdrop-blur-md border-b border-okx-border px-3 sm:px-5 pb-2">
+    <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 via-cyan-400 to-sky-600 flex items-center justify-center text-black font-black text-xs tracking-tighter shadow-lg shadow-emerald-500/20">
+          SNIPER
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+            <h1 class="text-sm sm:text-base font-extrabold text-white tracking-tight">OKX 實盤狙擊雷達 <span class="text-sky-400 font-mono text-[11px]">v3.3</span></h1>
+            <span id="ws-public-badge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-mono font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-400 pulse-dot"></span>
+              <span>WS 連線中</span>
+            </span>
+            <span id="kline-source-badge" class="hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-mono bg-sky-500/15 text-sky-300 border border-sky-500/30">
+              K線引擎就緒
+            </span>
+          </div>
+          <p class="text-[11px] text-gray-400 hidden xl:block">SMC 訂單塊/FVG 自動測繪 × 流動性獵殺偵測 × 即時 CVD 主動買賣流 × 純 iPhone 一鍵複製熱更新</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <div class="hidden lg:flex items-center bg-okx-bg border border-okx-border rounded-xl px-2 py-1 gap-1.5">
+          <input id="custom-symbol-input" type="text" placeholder="輸入幣種 如 PEPE" class="w-28 bg-transparent border-0 text-xs font-mono text-white focus:outline-none uppercase">
+          <button type="button" id="btn-add-symbol" class="px-2 py-0.5 rounded-lg bg-sky-500/20 border border-sky-500/40 text-sky-300 hover:bg-sky-500/30 text-[11px] font-bold transition">
+            + 監控
+          </button>
+        </div>
+
+        <button type="button" id="btn-wakelock-toggle" class="px-2 py-1.5 rounded-xl bg-okx-card border border-okx-border text-gray-300 text-xs font-semibold flex items-center gap-1 transition hover:border-amber-400" title="防止手機盯盤時自動鎖屏斷線">
+          <span>📱</span>
+          <span id="wakelock-label" class="hidden sm:inline">常亮: 關</span>
+        </button>
+
+        <button type="button" id="btn-sonar-toggle" class="px-2 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-okx-green text-xs font-bold flex items-center gap-1 transition hover:bg-emerald-500/25">
+          <span>🔔</span>
+          <span id="sonar-label" class="hidden md:inline">聲納: 開</span>
+        </button>
+
+        <!-- 📲 純手機裝 App 按鈕 -->
+        <button type="button" id="btn-open-pwa-modal" class="px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-sky-500 text-black text-xs font-black flex items-center gap-1 transition shadow-md shadow-emerald-500/20">
+          <span>📲</span>
+          <span>手機裝App</span>
+        </button>
+
+        <button type="button" id="btn-force-sync" class="px-2 py-1.5 rounded-xl bg-okx-card border border-okx-border hover:border-sky-400 text-gray-200 text-xs font-semibold flex items-center gap-1 transition" title="重新握手 OKX WebSocket">
+          <span>⚡</span>
+          <span class="hidden sm:inline">重連</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================= -->
+  <!-- 主作戰區 -->
+  <!-- ========================================================= -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto p-2.5 sm:p-4 space-y-3">
+
+    <!-- 1. 全市場多幣種即時量化掃描矩陣 -->
+    <section class="bg-okx-panel border border-okx-border rounded-2xl p-2.5 sm:p-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2 px-1">
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-bold text-white">📡 全市場主力合約即時掃描矩陣</span>
+          <span id="scanner-cycle-info" class="text-[11px] font-mono text-gray-400 hidden sm:inline">背景多因子自動巡檢中</span>
+        </div>
+        <div class="flex lg:hidden items-center gap-1">
+          <input id="custom-symbol-input-m" type="text" placeholder="新增如 PEPE" class="w-24 bg-okx-bg border border-okx-border rounded-lg px-2 py-0.5 text-xs font-mono text-white uppercase">
+          <button type="button" id="btn-add-symbol-m" class="px-2 py-1 rounded-lg bg-sky-500/20 border border-sky-500/40 text-sky-300 text-[11px] font-bold">+監控</button>
+        </div>
+      </div>
+
+      <div id="watchlist-grid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2"></div>
+    </section>
+
+    <!-- 2. 核心量化作戰台 -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
+
+      <!-- 左側 8 欄 -->
+      <div class="lg:col-span-8 flex flex-col gap-3.5">
+
+        <div class="bg-okx-panel border border-okx-border rounded-2xl overflow-hidden flex flex-col">
+          <div class="px-3.5 py-2.5 border-b border-okx-border bg-okx-card/70 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2.5 sm:gap-4">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span id="active-inst-title" class="font-mono font-black text-base sm:text-lg text-white">BTC-USDT-SWAP</span>
+                  <span id="active-24h-chg" class="px-1.5 py-0.5 rounded text-xs font-mono font-bold bg-emerald-500/15 text-okx-green">+0.00%</span>
+                </div>
+              </div>
+              <div id="active-live-price" class="font-mono font-black text-lg sm:text-xl text-okx-green tracking-tight px-1.5 rounded">
+                --
+              </div>
+              <div class="hidden sm:flex items-center gap-3 text-[11px] font-mono text-gray-400">
+                <div>費率: <strong id="active-funding" class="text-gray-200">--</strong></div>
+                <div>ATR: <strong id="active-atr" class="text-sky-300">--</strong></div>
+                <div>震盪度: <strong id="active-chop" class="text-amber-300">--</strong></div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-1 bg-okx-bg p-1 rounded-xl border border-okx-border" id="tf-btn-group">
+              <button type="button" data-tf="1m" class="tf-btn px-2.5 py-1 rounded-lg text-xs font-mono font-bold text-gray-400 hover:text-white transition">1m</button>
+              <button type="button" data-tf="5m" class="tf-btn px-2.5 py-1 rounded-lg text-xs font-mono font-bold text-gray-400 hover:text-white transition">5m</button>
+              <button type="button" data-tf="15m" class="tf-btn px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-sky-500 text-black shadow">15m</button>
+              <button type="button" data-tf="1H" class="tf-btn px-2.5 py-1 rounded-lg text-xs font-mono font-bold text-gray-400 hover:text-white transition">1H</button>
+              <button type="button" data-tf="4H" class="tf-btn px-2.5 py-1 rounded-lg text-xs font-mono font-bold text-gray-400 hover:text-white transition">4H</button>
+            </div>
+          </div>
+
+          <div class="px-3.5 py-1.5 border-b border-okx-border/70 bg-okx-bg/70 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
+            <div id="chart-crosshair-info" class="flex flex-wrap items-center gap-2 text-gray-300">
+              <span>滑動圖表檢視 K 棒精確 OHLC / VWAP / RSI 數據</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" id="toggle-layer-smc" class="px-2 py-0.5 rounded border border-emerald-500/40 bg-emerald-500/15 text-emerald-300 text-[10px] font-bold">✓ OB/FVG</button>
+              <button type="button" id="toggle-layer-liq" class="px-2 py-0.5 rounded border border-amber-500/40 bg-amber-500/15 text-amber-300 text-[10px] font-bold">✓ 流動性池</button>
+              <button type="button" id="toggle-layer-plan" class="px-2 py-0.5 rounded border border-sky-500/40 bg-sky-500/15 text-sky-300 text-[10px] font-bold">✓ 狙擊點位</button>
+              <button type="button" id="toggle-layer-vwap" class="px-2 py-0.5 rounded border border-purple-500/40 bg-purple-500/15 text-purple-300 text-[10px] font-bold">✓ EMA/VWAP</button>
+            </div>
+          </div>
+
+          <div id="radar-canvas-wrap" class="radar-chart-box">
+            <canvas id="radar-canvas"></canvas>
+            <div id="chart-mini-loader" class="hidden absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-okx-panel/90 border border-sky-500/40 text-sky-300 text-xs font-mono flex items-center gap-1.5 pointer-events-none">
+              <span class="w-2 h-2 rounded-full bg-sky-400 pulse-dot"></span>
+              <span id="chart-mini-loader-text">極速拉取歷史 K 線...</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+          <div class="bg-okx-panel border border-okx-border rounded-2xl p-3.5 flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-2.5">
+              <h3 class="text-xs font-bold text-white flex items-center gap-1.5">
+                <span>🧬</span> 六維量化共振拆解
+              </h3>
+              <span id="factor-bias-tag" class="text-[11px] font-mono font-bold text-sky-400">計算中</span>
+            </div>
+            <div id="six-factors-list" class="space-y-2 text-xs"></div>
+          </div>
+
+          <div class="bg-okx-panel border border-okx-border rounded-2xl p-3.5 flex flex-col justify-between space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold text-white flex items-center gap-1.5">
+                <span>🌊</span> 即時主動訂單流 (CVD)
+              </h3>
+              <span id="cvd-net-badge" class="text-[11px] font-mono font-bold text-gray-300">CVD $0</span>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-[11px] font-mono mb-1">
+                <span id="taker-buy-pct" class="text-okx-green font-bold">主動買 50%</span>
+                <span class="text-gray-400 text-[10px]">近期成交吃單比</span>
+                <span id="taker-sell-pct" class="text-okx-red font-bold">50% 主動賣</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-rose-500/70 overflow-hidden flex">
+                <div id="taker-buy-bar" class="h-full bg-okx-green transition-all duration-300" style="width: 50%"></div>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-[11px] font-mono mb-1">
+                <span id="ob-bid-pct" class="text-sky-300 font-bold">委買牆 50%</span>
+                <span class="text-gray-400 text-[10px]">L2 五檔深度比</span>
+                <span id="ob-ask-pct" class="text-amber-300 font-bold">50% 委賣牆</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-amber-500/60 overflow-hidden flex">
+                <div id="ob-bid-bar" class="h-full bg-sky-400 transition-all duration-300" style="width: 50%"></div>
+              </div>
+            </div>
+
+            <div class="bg-okx-bg border border-okx-border/80 rounded-xl p-2 flex-1">
+              <div class="flex justify-between text-[10px] text-gray-500 font-mono pb-1 border-b border-okx-border/60">
+                <span>方向 / 成交價</span>
+                <span>名目價值 (USDT)</span>
+              </div>
+              <div id="live-trades-tape" class="mt-1 space-y-1 max-h-24 overflow-y-auto font-mono text-[11px]">
+                <div class="text-gray-500 text-center py-2">等待即時成交流推送...</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-okx-panel border border-okx-border rounded-2xl p-3.5 flex flex-col">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-xs font-bold text-white flex items-center gap-1.5">
+                <span>⚡</span> 全場狙擊訊號與巨鯨流
+              </h3>
+              <span class="text-[10px] font-mono text-emerald-400">LIVE</span>
+            </div>
+            <div id="radar-event-feed" class="flex-1 bg-okx-bg border border-okx-border/80 rounded-xl p-2 space-y-1.5 max-h-48 overflow-y-auto text-[11px] font-mono"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 右側 4 欄：自動量化狙擊作戰艙 & OKX 以損定量算倉器 -->
+      <div class="lg:col-span-4 flex flex-col gap-3.5">
+
+        <div class="bg-okx-panel border border-okx-border rounded-2xl p-4 space-y-3.5">
+          <div class="flex items-start justify-between gap-2 border-b border-okx-border pb-3">
+            <div>
+              <div class="text-[11px] text-gray-400 mb-1">即時量化戰術判定</div>
+              <div id="sniper-verdict-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-sm font-extrabold bg-okx-card text-gray-200 border border-okx-border">
+                掃描結構中...
+              </div>
+            </div>
+            <div class="text-right">
+              <div class="text-[11px] text-gray-400">共振狙擊評分</div>
+              <div class="flex items-baseline justify-end gap-1">
+                <span id="sniper-score-num" class="font-mono text-2xl font-black text-sky-400">--</span>
+                <span class="text-xs font-mono text-gray-500">/100</span>
+              </div>
+            </div>
+          </div>
+
+          <div id="sniper-reasoning-box" class="bg-okx-bg/90 border border-okx-border rounded-xl p-3 text-xs text-gray-300 leading-relaxed">
+            正在融合 SMC 訂單塊、FVG 失衡區、RSI 背離與即時訂單流計算最佳狙擊位置...
+          </div>
+
+          <div class="space-y-2 font-mono">
+            <div class="flex items-center justify-between text-[11px] text-gray-400 px-0.5">
+              <span>🎯 自動測算作戰點位 (一鍵複製貼至 OKX)</span>
+              <span id="sniper-rr-tag" class="text-emerald-400 font-bold">盈虧比 --</span>
+            </div>
+
+            <div class="flex items-center justify-between bg-okx-bg border border-sky-500/30 rounded-xl px-3 py-2">
+              <div>
+                <div id="plan-entry-type" class="text-[10px] text-sky-300 font-sans font-semibold">建議進場價 (Entry)</div>
+                <div id="plan-entry-px" class="text-sm font-bold text-white">--</div>
+              </div>
+              <button type="button" data-copy-target="plan-entry-px" class="copy-px-btn px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-500/30 text-sky-300 hover:bg-sky-500/25 text-xs font-sans font-bold transition">
+                複製進場
+              </button>
+            </div>
+
+            <div class="flex items-center justify-between bg-okx-bg border border-rose-500/30 rounded-xl px-3 py-2">
+              <div>
+                <div class="text-[10px] text-rose-300 font-sans font-semibold">結構失效止損 (SL · <span id="plan-sl-pct">--%</span>)</div>
+                <div id="plan-sl-px" class="text-sm font-bold text-okx-red">--</div>
+              </div>
+              <button type="button" data-copy-target="plan-sl-px" class="copy-px-btn px-2.5 py-1 rounded-lg bg-rose-500/15 border border-rose-500/30 text-rose-300 hover:bg-rose-500/25 text-xs font-sans font-bold transition">
+                複製止損
+              </button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <div class="bg-okx-bg border border-emerald-500/25 rounded-xl px-2.5 py-2 flex items-center justify-between">
+                <div>
+                  <div class="text-[10px] text-emerald-300 font-sans">TP1 保本減倉 (1.5R)</div>
+                  <div id="plan-tp1-px" class="text-xs font-bold text-okx-green">--</div>
+                </div>
+                <button type="button" data-copy-target="plan-tp1-px" class="copy-px-btn px-1.5 py-1 rounded bg-emerald-500/15 text-okx-green text-[10px] font-sans font-bold">複製</button>
+              </div>
+              <div class="bg-okx-bg border border-emerald-500/40 rounded-xl px-2.5 py-2 flex items-center justify-between">
+                <div>
+                  <div class="text-[10px] text-emerald-300 font-sans">TP2 流動性池目標</div>
+                  <div id="plan-tp2-px" class="text-xs font-bold text-okx-green">--</div>
+                </div>
+                <button type="button" data-copy-target="plan-tp2-px" class="copy-px-btn px-1.5 py-1 rounded bg-emerald-500/15 text-okx-green text-[10px] font-sans font-bold">複製</button>
+              </div>
+            </div>
+          </div>
+
+          <button type="button" id="btn-lock-sniper" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-sky-500 hover:opacity-95 text-black font-extrabold text-xs sm:text-sm shadow-lg shadow-emerald-500/20 transition flex items-center justify-center gap-1.5">
+            <span>📌 鎖定此狙擊計畫並用實盤即時追蹤盈虧</span>
+          </button>
+        </div>
+
+        <div class="bg-okx-panel border border-okx-border rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between border-b border-okx-border pb-2">
+            <div>
+              <h3 class="text-xs sm:text-sm font-bold text-white">🧮 OKX 實盤「以損定量」自動算倉</h3>
+              <p class="text-[11px] text-gray-400">本機自動記憶設定，App 熱更新也不會遺失</p>
+            </div>
+            <span id="ctval-hint" class="text-[10px] font-mono px-2 py-0.5 rounded bg-okx-bg border border-okx-border text-gray-400">1張=0.01顆</span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            <div class="bg-okx-bg border border-okx-border rounded-xl p-2">
+              <label class="text-[10px] text-gray-400 block mb-0.5">OKX 總本金(U)</label>
+              <input id="risk-equity" type="number" value="2000" min="10" step="100" class="w-full bg-transparent border-0 p-0 font-mono text-sm font-bold text-white focus:outline-none">
+            </div>
+            <div class="bg-okx-bg border border-okx-border rounded-xl p-2">
+              <label class="text-[10px] text-gray-400 block mb-0.5">單筆定額虧損%</label>
+              <input id="risk-pct" type="number" value="1.0" min="0.1" max="10" step="0.25" class="w-full bg-transparent border-0 p-0 font-mono text-sm font-bold text-amber-400 focus:outline-none">
+            </div>
+            <div class="bg-okx-bg border border-okx-border rounded-xl p-2">
+              <label class="text-[10px] text-gray-400 block mb-0.5">介面槓桿倍數</label>
+              <select id="risk-leverage" class="w-full bg-transparent border-0 p-0 font-mono text-sm font-bold text-sky-400 focus:outline-none">
+                <option value="5" class="bg-okx-panel">5x</option>
+                <option value="10" selected="" class="bg-okx-panel">10x</option>
+                <option value="20" class="bg-okx-panel">20x</option>
+                <option value="50" class="bg-okx-panel">50x</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="bg-okx-bg border border-emerald-500/30 rounded-xl p-3 space-y-2 font-mono text-xs">
+            <div class="flex items-center justify-between">
+              <span class="text-gray-400 font-sans">OKX 下單數量 (幣):</span>
+              <div class="flex items-center gap-1.5">
+                <strong id="out-pos-coins" class="text-white text-sm">--</strong>
+                <button type="button" id="btn-copy-coins" class="px-1.5 py-0.5 rounded bg-okx-card border border-okx-border text-[10px] text-sky-300 font-sans">複製</button>
+              </div>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-gray-400 font-sans">OKX 合約張數 (張):</span>
+              <div class="flex items-center gap-1.5">
+                <strong id="out-pos-contracts" class="text-amber-300 text-sm">-- 張</strong>
+                <button type="button" id="btn-copy-contracts" class="px-1.5 py-0.5 rounded bg-okx-card border border-okx-border text-[10px] text-amber-300 font-sans">複製</button>
+              </div>
+            </div>
+            <div class="flex items-center justify-between border-t border-okx-border/70 pt-1.5">
+              <span class="text-gray-400 font-sans">總倉位名目價值:</span>
+              <strong id="out-pos-notional" class="text-okx-green">-- USDT</strong>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-gray-400 font-sans">佔用保證金 / 實質槓桿:</span>
+              <span id="out-pos-margin" class="text-sky-300">-- U (--x)</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-gray-400 font-sans">觸損固定僅虧 / TP2淨賺:</span>
+              <span><b id="out-loss-usd" class="text-okx-red">-$20</b> / <b id="out-win-usd" class="text-okx-green">+$56</b></span>
+            </div>
+            <div id="fee-warning-line" class="text-[11px] font-sans text-gray-400 pt-1 border-t border-okx-border/60">
+              手續費磨損評估：正常
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-okx-panel border border-okx-border rounded-2xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs sm:text-sm font-bold text-white">📊 實盤狙擊追蹤艙</h3>
+            <div class="flex items-center gap-2">
+              <span id="tracker-stats-badge" class="text-[11px] font-mono text-emerald-400">勝率 0% (0W/0L) · 0.0R</span>
+              <button type="button" id="btn-clear-tracker" class="text-[10px] px-1.5 py-0.5 rounded bg-okx-card border border-okx-border text-gray-400 hover:text-white" title="清空歷史追蹤紀錄">清空</button>
+            </div>
+          </div>
+          <div id="tracked-orders-list" class="space-y-2 max-h-48 overflow-y-auto text-xs font-mono">
+            <div class="text-gray-500 font-sans text-center py-3">點擊上方「鎖定此狙擊計畫」，系統將以即時實盤價格自動驗證進場、止損與止盈表現！</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <script>
+    /* =========================================================================
+       0. 保存最純淨的 HTML 原始碼快照（供手機一鍵複製與 iOS 原生分享存檔使用）
+       ========================================================================= */
+    (function captureCleanHtmlSnapshot() {
+      try {
+        const clone = document.documentElement.cloneNode(true);
+        clone.querySelectorAll('style').forEach(st => {
+          if (st.id !== 'core-styles') st.remove();
+        });
+        clone.querySelectorAll('[data-dyn-pwa="1"]').forEach(el => el.remove());
+        window.__CLEAN_INDEX_HTML__ = '<!DOCTYPE html>\n' + clone.outerHTML;
+      } catch (_) {
+        window.__CLEAN_INDEX_HTML__ = '';
+      }
+    })();
+
+    /* =========================================================================
+       1. 核心常數、OKX 合約面值表與本機持久化狀態
+       ========================================================================= */
+    const DEFAULT_WATCHLIST = [
+      'BTC-USDT-SWAP',
+      'ETH-USDT-SWAP',
+      'SOL-USDT-SWAP',
+      'BNB-USDT-SWAP',
+      'XRP-USDT-SWAP',
+      'DOGE-USDT-SWAP',
+      'SUI-USDT-SWAP',
+      'LINK-USDT-SWAP'
+    ];
+
+    const OKX_CT_VAL = {
+      'BTC-USDT-SWAP': 0.01,
+      'ETH-USDT-SWAP': 0.1,
+      'SOL-USDT-SWAP': 1,
+      'BNB-USDT-SWAP': 0.01,
+      'XRP-USDT-SWAP': 100,
+      'DOGE-USDT-SWAP': 1000,
+      'SUI-USDT-SWAP': 1,
+      'LINK-USDT-SWAP': 1,
+      'PEPE-USDT-SWAP': 10000000,
+      'ADA-USDT-SWAP': 100,
+      'AVAX-USDT-SWAP': 1,
+      'LTC-USDT-SWAP': 0.1,
+      'TRUMP-USDT-SWAP': 0.1
+    };
+
+    function loadPersistedJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (_) {
+        return fallback;
+      }
+    }
+
+    function savePersistedJson(key, val) {
+      try {
+        localStorage.setItem(key, JSON.stringify(val));
+      } catch (_) {}
+    }
+
+    const savedWatchlist = loadPersistedJson('okx_sniper_watchlist_v3', null);
+
+    const state = {
+      watchlist: Array.isArray(savedWatchlist) && savedWatchlist.length >= 2 ? savedWatchlist : [...DEFAULT_WATCHLIST],
+      activeInstId: 'BTC-USDT-SWAP',
+      activeTf: '15m',
+      sonarEnabled: true,
+      wakeLockSentinel: null,
+      layers: {
+        smc: true,
+        liq: true,
+        plan: true,
+        vwap: true
+      },
+      markets: {},
+      klineCache: {},
+      orderflow: {
+        trades: [],
+        buyVolUsdt: 0,
+        sellVolUsdt: 0,
+        cvdUsdt: 0,
+        bidDepthUsdt: 0,
+        askDepthUsdt: 0
+      },
+      activeAnalysis: null,
+      trackedTrades: loadPersistedJson('okx_sniper_tracked_trades_v3', []),
+      trackerHistory: loadPersistedJson('okx_sniper_tracker_hist_v3', { wins: 0, losses: 0, totalR: 0 }),
+      wsPublic: null,
+      wsBusiness: null,
+      wsBinanceFallback: null,
+      wsConnected: false,
+      klineSourceName: '初始化中',
+      hoverCandleIdx: -1,
+      rafScheduled: false,
+      lastAlertMap: {}
+    };
+
+    function ensureMarketEntry(instId) {
+      if (!state.markets[instId]) {
+        state.markets[instId] = {
+          instId,
+          shortName: instId.replace('-USDT-SWAP', ''),
+          last: 0,
+          open24h: 0,
+          chg24hPct: 0,
+          vol24h: 0,
+          fundingRate: 0.0001,
+          openInterest: 0,
+          score: 50,
+          direction: 'NEUTRAL',
+          verdictShort: '掃描中...',
+          signalGrade: 'WAIT',
+          updatedAt: 0
+        };
+      }
+      return state.markets[instId];
+    }
+    state.watchlist.forEach(ensureMarketEntry);
+
+    /* =========================================================================
+       2. 純 iPhone 手機專用：一鍵複製完整原始碼、iOS 原生分享存檔、GitHub 捷徑與熱更新
+       ========================================================================= */
+    function isRunningStandalonePwa() {
+      return Boolean(
+        window.navigator.standalone === true ||
+        (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)
+      );
+    }
+
+    function updatePwaEnvironmentStatus() {
+      const pill = document.getElementById('pwa-mode-pill');
+      if (!pill) return;
+      if (isRunningStandalonePwa()) {
+        pill.textContent = '🟢 已運行於 iPhone 桌面 App 模式';
+        pill.className = 'px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/20 text-okx-green border border-emerald-500/40';
+      } else {
+        pill.textContent = '🌐 預覽模式 (可照下方步驟裝進桌面)';
+        pill.className = 'px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-sky-500/20 text-sky-300 border border-sky-500/30';
+      }
+    }
+
+    function copyRawTextGuaranteed(fullText, onSuccess) {
+      const fallbackExec = () => {
+        const ta = document.createElement('textarea');
+        ta.value = fullText;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        ta.setSelectionRange(0, fullText.length);
+        let ok = false;
+        try { ok = document.execCommand('copy'); } catch (_) {}
+        document.body.removeChild(ta);
+        if (ok) onSuccess();
+        else showToast('⚠️ 系統剪貼簿受限，請再點一次複製按鈕');
+      };
+
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(fullText).then(onSuccess).catch(fallbackExec);
+      } else {
+        fallbackExec();
+      }
+    }
+
+    function copyFullAppSourceForIphone() {
+      const htmlContent = window.__CLEAN_INDEX_HTML__ || ('<!DOCTYPE html>\n' + document.documentElement.outerHTML);
+      const btn = document.getElementById('btn-copy-full-html');
+      copyRawTextGuaranteed(htmlContent, () => {
+        playSonarAlert('tp');
+        if (btn) {
+          btn.innerHTML = `<span>✅ 已成功複製完整程式碼 (${htmlContent.length.toLocaleString()} 字)！去 Safari 貼上即可</span>`;
+          setTimeout(() => {
+            btn.innerHTML = '<span>📋 手機專用：一鍵複製完整 App 程式碼</span>';
+          }, 5000);
+        }
+        showToast('✅ 已複製整套 App 程式碼！現在打開 iPhone Safari 到 GitHub 貼上即可', 'long');
+      });
+    }
+
+    async function exportOrShareIndexHtmlOnIphone() {
+      const htmlContent = window.__CLEAN_INDEX_HTML__ || ('<!DOCTYPE html>\n' + document.documentElement.outerHTML);
+
+      // 優先嘗試 iPhone iOS 原生分享選單 (可直接點「儲存到檔案」)
+      try {
+        if (navigator.canShare && typeof File !== 'undefined') {
+          const file = new File([htmlContent], 'index.html', { type: 'text/html' });
+          if (navigator.canShare({ files: [file] })) {
+            await navigator.share({
+              files: [file],
+              title: 'index.html'
+            });
+            playSonarAlert('click');
+            showToast('📤 已開啟 iPhone 分享選單，請點「儲存到檔案」', 'long');
+            return;
+          }
+        }
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+
+      // 若處於沙盒不支援原生分享選單，同時觸發下載與自動複製保底
+      try {
+        const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'index.html';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+      } catch (_) {}
+
+      copyFullAppSourceForIphone();
+    }
+
+    function refreshGithubQuickLinks() {
+      let ghUser = '';
+      try { ghUser = (localStorage.getItem('okx_sniper_gh_user') || '').trim(); } catch (_) {}
+      const inp = document.getElementById('gh-username-input');
+      const box = document.getElementById('gh-quick-links');
+      if (inp && ghUser) inp.value = ghUser;
+      if (!box) return;
+      if (ghUser) {
+        const cleanUser = encodeURIComponent(ghUser);
+        document.getElementById('link-gh-edit').href = `https://github.com/${cleanUser}/okx/edit/main/index.html`;
+        document.getElementById('link-gh-live').href = `https://${cleanUser}.github.io/okx/`;
+        box.classList.remove('hidden');
+      } else {
+        box.classList.add('hidden');
+      }
+    }
+
+    async function toggleScreenWakeLock() {
+      const btn = document.getElementById('btn-wakelock-toggle');
+      const lbl = document.getElementById('wakelock-label');
+      if (!('wakeLock' in navigator)) {
+        showToast('💡 安裝至 iPhone 桌面 App 後即可啟用螢幕常亮鎖定！');
+        return;
+      }
+      try {
+        if (state.wakeLockSentinel) {
+          await state.wakeLockSentinel.release();
+          state.wakeLockSentinel = null;
+          btn.className = 'px-2 py-1.5 rounded-xl bg-okx-card border border-okx-border text-gray-300 text-xs font-semibold flex items-center gap-1 transition';
+          if (lbl) lbl.textContent = '常亮: 關';
+          showToast('📱 已關閉螢幕常亮鎖定');
+        } else {
+          state.wakeLockSentinel = await navigator.wakeLock.request('screen');
+          state.wakeLockSentinel.addEventListener('release', () => {
+            state.wakeLockSentinel = null;
+            if (lbl) lbl.textContent = '常亮: 關';
+          });
+          btn.className = 'px-2 py-1.5 rounded-xl bg-amber-500/20 border border-amber-500/50 text-amber-300 text-xs font-bold flex items-center gap-1 transition';
+          if (lbl) lbl.textContent = '常亮: 開';
+          playSonarAlert('click');
+          showToast('📱 已開啟盯盤螢幕常亮！iPhone 不會自動鎖屏斷開 WebSocket');
+        }
+      } catch (_) {
+        showToast('💡 部署為 iPhone 桌面 App 後點擊即可生效！');
+      }
+    }
+
+    async function forceCloudHotReload() {
+      playSonarAlert('click');
+      showToast('🔄 正在繞過 iOS 快取拉取最新雲端版本 (你的設定與戰績將完整保留)...');
+      try {
+        if ('caches' in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map(k => caches.delete(k)));
+        }
+      } catch (_) {}
+
+      const base = window.location.href.split('?')[0].split('#')[0];
+      setTimeout(() => {
+        window.location.replace(`${base}?ota=${Date.now()}`);
+      }, 450);
+    }
+
+    /* =========================================================================
+       3. 音效聲納系統 & 數值剪貼簿 / Toast 工具
+       ========================================================================= */
+    let audioCtx = null;
+    function playSonarAlert(kind = 'sniper') {
+      if (!state.sonarEnabled) return;
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!audioCtx) audioCtx = new AC();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (kind === 'sniper') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(880, now);
+          osc.frequency.setValueAtTime(1174.66, now + 0.11);
+          gain.gain.setValueAtTime(0.09, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+          osc.start(now);
+          osc.stop(now + 0.38);
+        } else if (kind === 'tp') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(587.33, now);
+          osc.frequency.setValueAtTime(880, now + 0.12);
+          gain.gain.setValueAtTime(0.1, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+          osc.start(now);
+          osc.stop(now + 0.4);
+        } else {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(640, now);
+          gain.gain.setValueAtTime(0.04, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+          osc.start(now);
+          osc.stop(now + 0.06);
+        }
+      } catch (_) {}
+    }
+
+    function showToast(msg, tone = 'info') {
+      const wrap = document.getElementById('toast-container');
+      if (!wrap) return;
+      const div = document.createElement('div');
+      const borderCol = tone === 'long' ? 'border-emerald-500/60 bg-emerald-950/95 text-emerald-200'
+        : tone === 'short' ? 'border-rose-500/60 bg-rose-950/95 text-rose-200'
+        : 'border-sky-500/50 bg-okx-panel/95 text-gray-100';
+      div.className = `px-3.5 py-2.5 rounded-xl border shadow-xl backdrop-blur-md text-xs font-medium transition-opacity duration-300 ${borderCol}`;
+      div.textContent = msg;
+      wrap.appendChild(div);
+      setTimeout(() => {
+        div.style.opacity = '0';
+        setTimeout(() => div.remove(), 300);
+      }, 2800);
+    }
+
+    function copyNumericSafe(rawText, label = '數值') {
+      const cleaned = String(rawText || '').replace(/[^0-9.]/g, '');
+      if (!cleaned) {
+        showToast('目前尚無有效數值可複製');
+        return;
+      }
+      copyRawTextGuaranteed(cleaned, () => {
+        playSonarAlert('click');
+        showToast(`✅ 已複製 ${label}：${cleaned} (可切至 OKX 直接貼上)`);
+      });
+    }
+
+    function formatPrice(px) {
+      const n = Number(px);
+      if (!isFinite(n) || n <= 0) return '--';
+      if (n >= 10000) return n.toFixed(1);
+      if (n >= 100) return n.toFixed(2);
+      if (n >= 1) return n.toFixed(4);
+      if (n >= 0.01) return n.toFixed(5);
+      return n.toFixed(7);
+    }
+
+    function pushRadarEvent(icon, title, detail, tone = 'neutral') {
+      const feed = document.getElementById('radar-event-feed');
+      if (!feed) return;
+      const timeStr = new Date().toTimeString().slice(0, 8);
+      const colorCls = tone === 'long' ? 'text-okx-green' : tone === 'short' ? 'text-okx-red' : tone === 'whale' ? 'text-amber-300' : 'text-sky-300';
+
+      const row = document.createElement('div');
+      row.className = 'px-2 py-1.5 rounded-lg bg-okx-panel/80 border border-okx-border/60 leading-snug';
+      row.innerHTML = `
+        <div class="flex items-center justify-between">
+          <span class="font-bold ${colorCls}">${icon} ${title}</span>
+          <span class="text-[10px] text-gray-500">${timeStr}</span>
+        </div>
+        <div class="text-[10px] text-gray-300 mt-0.5 font-sans">${detail}</div>
+      `;
+      feed.prepend(row);
+      while (feed.children.length > 35) {
+        feed.removeChild(feed.lastChild);
+      }
+    }
+
+    /* =========================================================================
+       4. 極速防卡死多源實盤網路引擎 (2.2s 超時熔斷 + 雙通道 WebSocket)
+       ========================================================================= */
+    async function fetchJsonWithTimeout(url, timeoutMs = 2200) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+      try {
+        const res = await fetch(url, { signal: ctrl.signal });
+        clearTimeout(timer);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return await res.json();
+      } catch (err) {
+        clearTimeout(timer);
+        throw err;
+      }
+    }
+
+    async function calibrateOkxInstruments() {
+      try {
+        const json = await fetchJsonWithTimeout('https://www.okx.com/api/v5/public/instruments?instType=SWAP', 2500);
+        if (json && json.code === '0' && Array.isArray(json.data)) {
+          json.data.forEach(item => {
+            if (item.instId && item.ctVal) {
+              OKX_CT_VAL[item.instId] = parseFloat(item.ctVal) || 1;
+            }
+          });
+          updatePositionCalculator();
+        }
+      } catch (_) {}
+    }
+
+    async function fetchHistoricalCandlesFast(instId, tf) {
+      const rawSymbol = instId.replace('-USDT-SWAP', '') + 'USDT';
+
+      const tryOkxRest = async () => {
+        const json = await fetchJsonWithTimeout(
+          `https://www.okx.com/api/v5/market/candles?instId=${encodeURIComponent(instId)}&bar=${encodeURIComponent(tf)}&limit=160`,
+          2100
+        );
+        if (!json || json.code !== '0' || !Array.isArray(json.data) || json.data.length < 30) {
+          throw new Error('OKX empty');
+        }
+        return {
+          source: 'OKX v5 實盤直連',
+          candles: json.data.slice().reverse().map(d => ({
+            t: Number(d[0]),
+            o: parseFloat(d[1]),
+            h: parseFloat(d[2]),
+            l: parseFloat(d[3]),
+            c: parseFloat(d[4]),
+            v: parseFloat(d[7] || d[5]) || 1
+          }))
+        };
+      };
+
+      const tryBybitRest = async () => {
+        const mapTf = { '1m': '1', '5m': '5', '15m': '15', '1H': '60', '4H': '240' };
+        const interval = mapTf[tf] || '15';
+        const json = await fetchJsonWithTimeout(
+          `https://api.bybit.com/v5/market/kline?category=linear&symbol=${encodeURIComponent(rawSymbol)}&interval=${interval}&limit=160`,
+          2200
+        );
+        if (!json || json.retCode !== 0 || !json.result || !Array.isArray(json.result.list) || json.result.list.length < 30) {
+          throw new Error('Bybit empty');
+        }
+        return {
+          source: '實盤跨源高速同步 (Perp)',
+          candles: json.result.list.slice().reverse().map(d => ({
+            t: Number(d[0]),
+            o: parseFloat(d[1]),
+            h: parseFloat(d[2]),
+            l: parseFloat(d[3]),
+            c: parseFloat(d[4]),
+            v: parseFloat(d[6] || d[5]) || 1
+          }))
+        };
+      };
+
+      const tryBinanceRest = async () => {
+        const mapTf = { '1m': '1m', '5m': '5m', '15m': '15m', '1H': '1h', '4H': '4h' };
+        const interval = mapTf[tf] || '15m';
+        const data = await fetchJsonWithTimeout(
+          `https://fapi.binance.com/fapi/v1/klines?symbol=${encodeURIComponent(rawSymbol)}&interval=${interval}&limit=160`,
+          2200
+        );
+        if (!Array.isArray(data) || data.length < 30) throw new Error('Binance empty');
+        return {
+          source: '實盤跨源高速同步 (FAPI)',
+          candles: data.map(d => ({
+            t: Number(d[0]),
+            o: parseFloat(d[1]),
+            h: parseFloat(d[2]),
+            l: parseFloat(d[3]),
+            c: parseFloat(d[4]),
+            v: parseFloat(d[7] || d[5]) || 1
+          }))
+        };
+      };
+
+      try {
+        return await tryOkxRest();
+      } catch (_) {
+        try {
+          return await Promise.any([tryBybitRest(), tryBinanceRest()]);
+        } catch (__) {
+          return {
+            source: '離線沙盒應急模擬流',
+            candles: buildEmergencyFallbackCandles(instId)
+          };
+        }
+      }
+    }
+
+    function buildEmergencyFallbackCandles(instId) {
+      const baseMap = {
+        'BTC-USDT-SWAP': 95200, 'ETH-USDT-SWAP': 3320, 'SOL-USDT-SWAP': 194,
+        'BNB-USDT-SWAP': 675, 'XRP-USDT-SWAP': 2.35, 'DOGE-USDT-SWAP': 0.365,
+        'SUI-USDT-SWAP': 4.25, 'LINK-USDT-SWAP': 23.4
+      };
+      let p = baseMap[instId] || 100;
+      const now = Date.now();
+      const arr = [];
+      for (let i = 159; i >= 0; i--) {
+        const drift = Math.sin(i * 0.14) * 0.003 + (Math.random() - 0.49) * 0.006;
+        const o = p;
+        const c = p * (1 + drift);
+        const h = Math.max(o, c) * (1 + Math.random() * 0.0035);
+        const l = Math.min(o, c) * (1 - Math.random() * 0.0035);
+        arr.push({ t: now - i * 900000, o, h, l, c, v: 500000 + Math.random() * 1800000 });
+        p = c;
+      }
+      return arr;
+    }
+
+    /* =========================================================================
+       5. OKX 雙通道即時 WebSocket 直連引擎 + iPhone 前後台自動恢復
+       ========================================================================= */
+    let wsPingTimerPub = null;
+    let wsPingTimerBiz = null;
+    let currentSubscribedOrderflowInst = null;
+    let currentSubscribedCandleKey = null;
+
+    function connectLiveWebSockets() {
+      cleanupWebSockets();
+      updateWsBadge('connecting', '直連 OKX WS...');
+
+      const pubUrls = [
+        'wss://ws.okx.com:8443/ws/v5/public',
+        'wss://wsaws.okx.com:8443/ws/v5/public'
+      ];
+      openOkxPublicWs(pubUrls, 0);
+
+      const bizUrls = [
+        'wss://ws.okx.com:8443/ws/v5/business',
+        'wss://wsaws.okx.com:8443/ws/v5/business'
+      ];
+      openOkxBusinessWs(bizUrls, 0);
+    }
+
+    function cleanupWebSockets() {
+      if (wsPingTimerPub) clearInterval(wsPingTimerPub);
+      if (wsPingTimerBiz) clearInterval(wsPingTimerBiz);
+      [state.wsPublic, state.wsBusiness, state.wsBinanceFallback].forEach(ws => {
+        if (ws) {
+          try { ws.onclose = null; ws.onerror = null; ws.close(); } catch (_) {}
+        }
+      });
+      state.wsPublic = null;
+      state.wsBusiness = null;
+      state.wsBinanceFallback = null;
+      currentSubscribedOrderflowInst = null;
+      currentSubscribedCandleKey = null;
+    }
+
+    function openOkxPublicWs(urls, idx) {
+      if (idx >= urls.length) {
+        openBinanceFallbackWs();
+        return;
+      }
+      let opened = false;
+      try {
+        const ws = new WebSocket(urls[idx]);
+        state.wsPublic = ws;
+
+        const failTimer = setTimeout(() => {
+          if (!opened) {
+            try { ws.close(); } catch (_) {}
+            openOkxPublicWs(urls, idx + 1);
+          }
+        }, 3200);
+
+        ws.onopen = () => {
+          opened = true;
+          clearTimeout(failTimer);
+          state.wsConnected = true;
+          updateWsBadge('okx', '🟢 OKX 實盤直連');
+
+          const args = [];
+          state.watchlist.forEach(instId => {
+            args.push({ channel: 'tickers', instId });
+            args.push({ channel: 'funding-rate', instId });
+          });
+          ws.send(JSON.stringify({ op: 'subscribe', args }));
+          subscribeActiveOrderflowOnOkx();
+
+          if (wsPingTimerPub) clearInterval(wsPingTimerPub);
+          wsPingTimerPub = setInterval(() => {
+            if (ws.readyState === WebSocket.OPEN) ws.send('ping');
+          }, 20000);
+        };
+
+        ws.onmessage = (ev) => {
+          if (ev.data === 'pong') return;
+          try {
+            const msg = JSON.parse(ev.data);
+            if (!msg.arg || !msg.data) return;
+            const ch = msg.arg.channel;
+            const instId = msg.arg.instId;
+
+            if (ch === 'tickers') {
+              handleIncomingTicker(instId, msg.data[0]);
+            } else if (ch === 'funding-rate') {
+              const m = ensureMarketEntry(instId);
+              m.fundingRate = parseFloat(msg.data[0].fundingRate) || 0;
+              if (instId === state.activeInstId) updateActiveHeaderStats();
+            } else if (ch === 'trades' && instId === state.activeInstId) {
+              handleIncomingTrades(instId, msg.data);
+            } else if (ch === 'books5' && instId === state.activeInstId) {
+              handleIncomingBooks5(instId, msg.data[0]);
+            }
+          } catch (_) {}
+        };
+
+        ws.onerror = () => {
+          if (!opened) {
+            clearTimeout(failTimer);
+            openOkxPublicWs(urls, idx + 1);
+          }
+        };
+
+        ws.onclose = () => {
+          if (opened && document.visibilityState === 'visible') {
+            updateWsBadge('connecting', 'WS 自動重連中');
+            setTimeout(() => connectLiveWebSockets(), 2200);
+          }
+        };
+      } catch (_) {
+        openOkxPublicWs(urls, idx + 1);
+      }
+    }
+
+    function subscribeActiveOrderflowOnOkx() {
+      const ws = state.wsPublic;
+      if (!ws || ws.readyState !== WebSocket.OPEN) return;
+
+      if (currentSubscribedOrderflowInst && currentSubscribedOrderflowInst !== state.activeInstId) {
+        ws.send(JSON.stringify({
+          op: 'unsubscribe',
+          args: [
+            { channel: 'trades', instId: currentSubscribedOrderflowInst },
+            { channel: 'books5', instId: currentSubscribedOrderflowInst }
+          ]
+        }));
+      }
+      currentSubscribedOrderflowInst = state.activeInstId;
+      ws.send(JSON.stringify({
+        op: 'subscribe',
+        args: [
+          { channel: 'trades', instId: state.activeInstId },
+          { channel: 'books5', instId: state.activeInstId }
+        ]
+      }));
+    }
+
+    function openOkxBusinessWs(urls, idx) {
+      if (idx >= urls.length) return;
+      let opened = false;
+      try {
+        const ws = new WebSocket(urls[idx]);
+        state.wsBusiness = ws;
+
+        const failTimer = setTimeout(() => {
+          if (!opened) {
+            try { ws.close(); } catch (_) {}
+            openOkxBusinessWs(urls, idx + 1);
+          }
+        }, 3200);
+
+        ws.onopen = () => {
+          opened = true;
+          clearTimeout(failTimer);
+          subscribeActiveCandleOnOkx();
+
+          if (wsPingTimerBiz) clearInterval(wsPingTimerBiz);
+          wsPingTimerBiz = setInterval(() => {
+            if (ws.readyState === WebSocket.OPEN) ws.send('ping');
+          }, 20000);
+        };
+
+        ws.onmessage = (ev) => {
+          if (ev.data === 'pong') return;
+          try {
+            const msg = JSON.parse(ev.data);
+            if (!msg.arg || !msg.data || !msg.arg.channel.startsWith('candle')) return;
+            const instId = msg.arg.instId;
+            const tf = msg.arg.channel.replace('candle', '');
+            if (instId !== state.activeInstId || tf !== state.activeTf) return;
+
+            const d = msg.data[0];
+            const bar = {
+              t: Number(d[0]),
+              o: parseFloat(d[1]),
+              h: parseFloat(d[2]),
+              l: parseFloat(d[3]),
+              c: parseFloat(d[4]),
+              v: parseFloat(d[7] || d[5]) || 1
+            };
+            mergeRealtimeCandle(instId, tf, bar);
+          } catch (_) {}
+        };
+
+        ws.onerror = () => {
+          if (!opened) {
+            clearTimeout(failTimer);
+            openOkxBusinessWs(urls, idx + 1);
+          }
+        };
+      } catch (_) {
+        openOkxBusinessWs(urls, idx + 1);
+      }
+    }
+
+    function subscribeActiveCandleOnOkx() {
+      const ws = state.wsBusiness;
+      if (!ws || ws.readyState !== WebSocket.OPEN) return;
+
+      if (currentSubscribedCandleKey) {
+        const [oldInst, oldTf] = currentSubscribedCandleKey.split('|');
+        ws.send(JSON.stringify({
+          op: 'unsubscribe',
+          args: [{ channel: 'candle' + oldTf, instId: oldInst }]
+        }));
+      }
+      currentSubscribedCandleKey = `${state.activeInstId}|${state.activeTf}`;
+      ws.send(JSON.stringify({
+        op: 'subscribe',
+        args: [{ channel: 'candle' + state.activeTf, instId: state.activeInstId }]
+      }));
+    }
+
+    function openBinanceFallbackWs() {
+      try {
+        const streams = state.watchlist.map(id => id.replace('-USDT-SWAP', '').toLowerCase() + 'usdt@miniTicker');
+        const activeRaw = state.activeInstId.replace('-USDT-SWAP', '').toLowerCase() + 'usdt';
+        streams.push(`${activeRaw}@aggTrade`, `${activeRaw}@depth5@500ms`);
+        const ws = new WebSocket(`wss://fstream.binance.com/stream?streams=${streams.join('/')}`);
+        state.wsBinanceFallback = ws;
+
+        ws.onopen = () => {
+          state.wsConnected = true;
+          updateWsBadge('fallback', '🟢 實盤 WS 直連 (443)');
+        };
+
+        ws.onmessage = (ev) => {
+          try {
+            const payload = JSON.parse(ev.data);
+            if (!payload || !payload.data) return;
+            const d = payload.data;
+            if (d.e === '24hrMiniTicker') {
+              const coin = d.s.replace(/USDT$/, '');
+              const instId = `${coin}-USDT-SWAP`;
+              if (state.markets[instId]) {
+                handleIncomingTicker(instId, { last: d.c, open24h: d.o, volCcy24h: d.q });
+              }
+            } else if (d.e === 'aggTrade') {
+              const px = parseFloat(d.p);
+              const qtyCoin = parseFloat(d.q);
+              const side = d.m ? 'sell' : 'buy';
+              processNormalizedTrade(state.activeInstId, px, px * qtyCoin, side);
+            } else if (d.b && d.a) {
+              let bidU = 0, askU = 0;
+              d.b.forEach(lv => { bidU += parseFloat(lv[0]) * parseFloat(lv[1]); });
+              d.a.forEach(lv => { askU += parseFloat(lv[0]) * parseFloat(lv[1]); });
+              state.orderflow.bidDepthUsdt = bidU;
+              state.orderflow.askDepthUsdt = askU;
+              renderOrderflowUI();
+            }
+          } catch (_) {}
+        };
+      } catch (_) {
+        updateWsBadge('sim', '🟠 離線保護模式');
+      }
+    }
+
+    function updateWsBadge(mode, text) {
+      const el = document.getElementById('ws-public-badge');
+      if (!el) return;
+      if (mode === 'okx' || mode === 'fallback') {
+        el.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-mono font-semibold bg-emerald-500/15 text-okx-green border border-emerald-500/30';
+        el.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-okx-green pulse-dot"></span><span>${text}</span>`;
+      } else if (mode === 'connecting') {
+        el.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-mono font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30';
+        el.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400 pulse-dot"></span><span>${text}</span>`;
+      } else {
+        el.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-mono font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/30';
+        el.innerHTML = `<span>${text}</span>`;
+      }
+    }
+
+    /* =========================================================================
+       6. 即時報價、成交流 (CVD) 與五檔盤口處理器
+       ========================================================================= */
+    function handleIncomingTicker(instId, t) {
+      const m = ensureMarketEntry(instId);
+      const prevPx = m.last;
+      const last = parseFloat(t.last);
+      if (!isFinite(last) || last <= 0) return;
+
+      const open24 = parseFloat(t.open24h) || last;
+      m.last = last;
+      m.open24h = open24;
+      m.chg24hPct = open24 > 0 ? ((last - open24) / open24) * 100 : 0;
+      m.updatedAt = Date.now();
+
+      const cacheKey = `${instId}_${state.activeTf}`;
+      const series = state.klineCache[cacheKey];
+      if (series && series.length > 0) {
+        const lastBar = series[series.length - 1];
+        lastBar.c = last;
+        if (last > lastBar.h) lastBar.h = last;
+        if (last < lastBar.l) lastBar.l = last;
+      }
+
+      if (instId === state.activeInstId) {
+        updateLivePriceDOM(last, prevPx);
+        scheduleChartDraw();
+      }
+
+      updateWatchlistCardDOM(instId, prevPx);
+      evaluateTrackedTradesOnTick(instId, last);
+    }
+
+    function handleIncomingTrades(instId, tradesArr) {
+      const ctVal = OKX_CT_VAL[instId] || 1;
+      tradesArr.forEach(tr => {
+        const px = parseFloat(tr.px);
+        const szContracts = parseFloat(tr.sz);
+        if (!isFinite(px) || !isFinite(szContracts)) return;
+        const notionalUsdt = px * szContracts * ctVal;
+        processNormalizedTrade(instId, px, notionalUsdt, tr.side);
+      });
+    }
+
+    function processNormalizedTrade(instId, px, notionalUsdt, side) {
+      const isBuy = side === 'buy';
+      state.orderflow.buyVolUsdt = state.orderflow.buyVolUsdt * 0.985 + (isBuy ? notionalUsdt : 0);
+      state.orderflow.sellVolUsdt = state.orderflow.sellVolUsdt * 0.985 + (!isBuy ? notionalUsdt : 0);
+      state.orderflow.cvdUsdt += isBuy ? notionalUsdt : -notionalUsdt;
+
+      state.orderflow.trades.unshift({
+        px,
+        notionalUsdt,
+        side: isBuy ? 'BUY' : 'SELL',
+        ts: Date.now()
+      });
+      if (state.orderflow.trades.length > 25) state.orderflow.trades.pop();
+
+      if (notionalUsdt >= 45000) {
+        const coin = instId.replace('-USDT-SWAP', '');
+        pushRadarEvent(
+          '🐋',
+          `${coin} 巨鯨主動${isBuy ? '買入吃單' : '砸盤賣出'}`,
+          `成交價 ${formatPrice(px)} · 單筆 $${Math.round(notionalUsdt).toLocaleString()} USDT`,
+          'whale'
+        );
+      }
+
+      renderOrderflowUI();
+    }
+
+    function handleIncomingBooks5(instId, book) {
+      if (!book || !book.bids || !book.asks) return;
+      const ctVal = OKX_CT_VAL[instId] || 1;
+      let bidUsdt = 0, askUsdt = 0;
+      book.bids.forEach(b => { bidUsdt += parseFloat(b[0]) * parseFloat(b[1]) * ctVal; });
+      book.asks.forEach(a => { askUsdt += parseFloat(a[0]) * parseFloat(a[1]) * ctVal; });
+
+      state.orderflow.bidDepthUsdt = bidUsdt;
+      state.orderflow.askDepthUsdt = askUsdt;
+      renderOrderflowUI();
+    }
+
+    function mergeRealtimeCandle(instId, tf, bar) {
+      const key = `${instId}_${tf}`;
+      const arr = state.klineCache[key];
+      if (!arr || arr.length === 0) return;
+
+      const last = arr[arr.length - 1];
+      if (bar.t === last.t) {
+        arr[arr.length - 1] = bar;
+      } else if (bar.t > last.t) {
+        arr.push(bar);
+        if (arr.length > 180) arr.shift();
+        runQuantSniperEngine(instId, tf, true);
+      }
+      scheduleChartDraw();
+    }
+
+    /* =========================================================================
+       7. 核心機構級量化狙擊演算法引擎
+       ========================================================================= */
+    function computeQuantIndicators(candles) {
+      const n = candles.length;
+      const ema20 = new Array(n);
+      const ema50 = new Array(n);
+      const vwap = new Array(n);
+      const rsi = new Array(n);
+      const atr = new Array(n);
+      const trArr = new Array(n);
+
+      const k20 = 2 / 21;
+      const k50 = 2 / 51;
+      let e20 = candles[0].c;
+      let e50 = candles[0].c;
+      let avgGain = 0, avgLoss = 0;
+      let atrVal = candles[0].h - candles[0].l;
+
+      for (let i = 0; i < n; i++) {
+        const c = candles[i];
+        e20 = i === 0 ? c.c : c.c * k20 + e20 * (1 - k20);
+        e50 = i === 0 ? c.c : c.c * k50 + e50 * (1 - k50);
+        ema20[i] = e20;
+        ema50[i] = e50;
+
+        let pvSum = 0, vSum = 0;
+        const vStart = Math.max(0, i - 47);
+        for (let j = vStart; j <= i; j++) {
+          const typ = (candles[j].h + candles[j].l + candles[j].c) / 3;
+          const vol = Math.max(candles[j].v, 1e-6);
+          pvSum += typ * vol;
+          vSum += vol;
+        }
+        vwap[i] = pvSum / Math.max(vSum, 1e-6);
+
+        const prevC = i > 0 ? candles[i - 1].c : c.o;
+        const tr = Math.max(c.h - c.l, Math.abs(c.h - prevC), Math.abs(c.l - prevC));
+        trArr[i] = tr;
+        atrVal = i === 0 ? tr : (atrVal * 13 + tr) / 14;
+        atr[i] = atrVal;
+
+        if (i === 0) {
+          rsi[i] = 50;
+        } else {
+          const diff = c.c - candles[i - 1].c;
+          const g = diff > 0 ? diff : 0;
+          const l = diff < 0 ? -diff : 0;
+          if (i <= 14) {
+            avgGain += g / 14;
+            avgLoss += l / 14;
+          } else {
+            avgGain = (avgGain * 13 + g) / 14;
+            avgLoss = (avgLoss * 13 + l) / 14;
+          }
+          const rs = avgLoss === 0 ? 100 : avgGain / avgLoss;
+          rsi[i] = 100 - 100 / (1 + rs);
+        }
+      }
+
+      let chop = 50;
+      if (n >= 15) {
+        let sumTr = 0, hi = -Infinity, lo = Infinity;
+        for (let i = n - 14; i < n; i++) {
+          sumTr += trArr[i];
+          if (candles[i].h > hi) hi = candles[i].h;
+          if (candles[i].l < lo) lo = candles[i].l;
+        }
+        const range = Math.max(hi - lo, 1e-9);
+        chop = Math.min(100, Math.max(0, 100 * (Math.log10(sumTr / range) / Math.log10(14))));
+      }
+
+      return { ema20, ema50, vwap, rsi, atr, chop };
+    }
+
+    function detectSmcStructures(candles, ind) {
+      const n = candles.length;
+      const lastIdx = n - 1;
+      const curPx = candles[lastIdx].c;
+      const curAtr = Math.max(ind.atr[lastIdx], curPx * 0.001);
+
+      const swingHighs = [];
+      const swingLows = [];
+      for (let i = 3; i <= n - 4; i++) {
+        const h = candles[i].h;
+        if (h >= candles[i - 1].h && h >= candles[i - 2].h && h >= candles[i + 1].h && h >= candles[i + 2].h) {
+          swingHighs.push({ idx: i, price: h, rsi: ind.rsi[i] });
+        }
+        const l = candles[i].l;
+        if (l <= candles[i - 1].l && l <= candles[i - 2].l && l <= candles[i + 1].l && l <= candles[i + 2].l) {
+          swingLows.push({ idx: i, price: l, rsi: ind.rsi[i] });
+        }
+      }
+
+      const recentSH = swingHighs.length ? swingHighs[swingHighs.length - 1] : { idx: Math.max(0, n - 15), price: curPx + curAtr * 2, rsi: 55 };
+      const prevSH = swingHighs.length > 1 ? swingHighs[swingHighs.length - 2] : recentSH;
+      const recentSL = swingLows.length ? swingLows[swingLows.length - 1] : { idx: Math.max(0, n - 15), price: curPx - curAtr * 2, rsi: 45 };
+      const prevSL = swingLows.length > 1 ? swingLows[swingLows.length - 2] : recentSL;
+
+      let bullishOB = null;
+      let bearishOB = null;
+
+      for (let i = Math.max(5, n - 65); i <= n - 4; i++) {
+        const a = ind.atr[i];
+        const dispUp = candles[i + 2].c - candles[i].o;
+        if (candles[i].c < candles[i].o && dispUp > a * 1.45) {
+          const obTop = Math.max(candles[i].o, candles[i].c);
+          const obBot = candles[i].l;
+          let broken = false;
+          for (let k = i + 3; k <= lastIdx; k++) {
+            if (candles[k].c < obBot) { broken = true; break; }
+          }
+          if (!broken && obBot < curPx) bullishOB = { idx: i, top: obTop, bottom: obBot };
+        }
+
+        const dispDn = candles[i].o - candles[i + 2].c;
+        if (candles[i].c > candles[i].o && dispDn > a * 1.45) {
+          const obTop = candles[i].h;
+          const obBot = Math.min(candles[i].o, candles[i].c);
+          let broken = false;
+          for (let k = i + 3; k <= lastIdx; k++) {
+            if (candles[k].c > obTop) { broken = true; break; }
+          }
+          if (!broken && obTop > curPx) bearishOB = { idx: i, top: obTop, bottom: obBot };
+        }
+      }
+
+      const fvgs = [];
+      for (let i = Math.max(4, n - 45); i <= lastIdx; i++) {
+        if (candles[i - 2].h < candles[i].l) {
+          let gapBot = candles[i - 2].h;
+          let gapTop = candles[i].l;
+          for (let k = i + 1; k <= lastIdx; k++) {
+            gapTop = Math.min(gapTop, candles[k].l > gapBot ? gapTop : candles[k].l);
+            if (candles[k].l <= gapBot) { gapTop = gapBot; break; }
+          }
+          if (gapTop - gapBot > curAtr * 0.18) {
+            fvgs.push({ type: 'BULL', idx: i - 1, top: candles[i].l, bottom: gapBot });
+          }
+        }
+        if (candles[i - 2].l > candles[i].h) {
+          let gapTop = candles[i - 2].l;
+          let gapBot = candles[i].h;
+          let filled = false;
+          for (let k = i + 1; k <= lastIdx; k++) {
+            if (candles[k].h >= gapTop) { filled = true; break; }
+          }
+          if (!filled && gapTop - gapBot > curAtr * 0.18) {
+            fvgs.push({ type: 'BEAR', idx: i - 1, top: gapTop, bottom: gapBot });
+          }
+        }
+      }
+
+      let sweepSignal = null;
+      for (let i = Math.max(2, n - 3); i <= lastIdx; i++) {
+        const bar = candles[i];
+        const rng = Math.max(bar.h - bar.l, 1e-9);
+        const upperWick = bar.h - Math.max(bar.o, bar.c);
+        const lowerWick = Math.min(bar.o, bar.c) - bar.l;
+
+        if (i > recentSH.idx && bar.h > recentSH.price && bar.c < recentSH.price && upperWick / rng > 0.36) {
+          sweepSignal = { type: 'BEAR_SWEEP', idx: i, level: recentSH.price, extreme: bar.h };
+        }
+        if (i > recentSL.idx && bar.l < recentSL.price && bar.c > recentSL.price && lowerWick / rng > 0.36) {
+          sweepSignal = { type: 'BULL_SWEEP', idx: i, level: recentSL.price, extreme: bar.l };
+        }
+      }
+
+      let rsiDivergence = 'NONE';
+      if (recentSH.price > prevSH.price * 1.001 && recentSH.rsi < prevSH.rsi - 3.5 && ind.rsi[lastIdx] < 65) {
+        rsiDivergence = 'BEAR_DIV';
+      } else if (recentSL.price < prevSL.price * 0.999 && recentSL.rsi > prevSL.rsi + 3.5 && ind.rsi[lastIdx] > 35) {
+        rsiDivergence = 'BULL_DIV';
+      }
+
+      let bslPrice = recentSH.price;
+      let sslPrice = recentSL.price;
+      for (let i = Math.max(0, n - 45); i < n; i++) {
+        if (candles[i].h > bslPrice) bslPrice = candles[i].h;
+        if (candles[i].l < sslPrice) sslPrice = candles[i].l;
+      }
+
+      return {
+        recentSH,
+        recentSL,
+        bslPrice,
+        sslPrice,
+        bullishOB,
+        bearishOB,
+        fvgs: fvgs.slice(-3),
+        sweepSignal,
+        rsiDivergence
+      };
+    }
+
+    function runQuantSniperEngine(instId, tf, emitAlerts = false) {
+      const key = `${instId}_${tf}`;
+      const candles = state.klineCache[key];
+      if (!candles || candles.length < 30) return null;
+
+      const m = ensureMarketEntry(instId);
+      const ind = computeQuantIndicators(candles);
+      const smc = detectSmcStructures(candles, ind);
+
+      const n = candles.length;
+      const lastBar = candles[n - 1];
+      const curPx = m.last > 0 && instId === state.activeInstId ? m.last : lastBar.c;
+      const e20 = ind.ema20[n - 1];
+      const e50 = ind.ema50[n - 1];
+      const vwapVal = ind.vwap[n - 1];
+      const curAtr = Math.max(ind.atr[n - 1], curPx * 0.0015);
+      const curRsi = ind.rsi[n - 1];
+      const chop = ind.chop;
+
+      let fTrend = 0;
+      if (e20 > e50) fTrend += 45; else fTrend -= 45;
+      if (curPx > vwapVal) fTrend += 30; else fTrend -= 30;
+      if (curPx > smc.recentSH.price) fTrend += 25;
+      else if (curPx < smc.recentSL.price) fTrend -= 25;
+
+      let fSmc = 0;
+      let smcNote = '';
+      if (smc.sweepSignal) {
+        if (smc.sweepSignal.type === 'BULL_SWEEP') {
+          fSmc += 88;
+          smcNote = `觸發下方流動性獵殺破底翻 (${formatPrice(smc.sweepSignal.level)})`;
+        } else {
+          fSmc -= 88;
+          smcNote = `觸發前高流動性獵殺假突破 (${formatPrice(smc.sweepSignal.level)})`;
+        }
+      }
+      if (smc.bullishOB && curPx <= smc.bullishOB.top * 1.003 && curPx >= smc.bullishOB.bottom) {
+        fSmc = Math.min(100, fSmc + 72);
+        if (!smcNote) smcNote = `精準回踩未回補看漲訂單塊 OB (${formatPrice(smc.bullishOB.bottom)}~${formatPrice(smc.bullishOB.top)})`;
+      }
+      if (smc.bearishOB && curPx >= smc.bearishOB.bottom * 0.997 && curPx <= smc.bearishOB.top) {
+        fSmc = Math.max(-100, fSmc - 72);
+        if (!smcNote) smcNote = `反抽測試未回補看跌訂單塊 OB (${formatPrice(smc.bearishOB.bottom)}~${formatPrice(smc.bearishOB.top)})`;
+      }
+
+      let fOrderflow = 0;
+      if (instId === state.activeInstId && (state.orderflow.buyVolUsdt + state.orderflow.sellVolUsdt) > 100) {
+        const tot = state.orderflow.buyVolUsdt + state.orderflow.sellVolUsdt;
+        fOrderflow = Math.round(((state.orderflow.buyVolUsdt / tot) - 0.5) * 200);
+      } else {
+        let signedVol = 0, absVol = 0;
+        for (let i = n - 6; i < n; i++) {
+          const b = candles[i];
+          const rng = Math.max(b.h - b.l, 1e-9);
+          const clv = ((b.c - b.l) - (b.h - b.c)) / rng;
+          signedVol += clv * b.v;
+          absVol += b.v;
+        }
+        fOrderflow = Math.round((signedVol / Math.max(absVol, 1)) * 100);
+      }
+
+      let fBook = 0;
+      if (instId === state.activeInstId && (state.orderflow.bidDepthUsdt + state.orderflow.askDepthUsdt) > 100) {
+        const totB = state.orderflow.bidDepthUsdt + state.orderflow.askDepthUsdt;
+        fBook = Math.round(((state.orderflow.bidDepthUsdt / totB) - 0.5) * 200);
+      } else {
+        fBook = Math.round(fOrderflow * 0.5);
+      }
+
+      let fMomentum = 0;
+      if (smc.rsiDivergence === 'BULL_DIV') fMomentum += 75;
+      else if (smc.rsiDivergence === 'BEAR_DIV') fMomentum -= 75;
+      else if (curRsi < 32) fMomentum += 45;
+      else if (curRsi > 68) fMomentum -= 45;
+      else fMomentum = Math.round((curRsi - 50) * 1.4);
+
+      let fFunding = 0;
+      const frPct = m.fundingRate * 100;
+      if (frPct > 0.055) fFunding = -75;
+      else if (frPct < -0.025) fFunding = +75;
+      else fFunding = 10;
+
+      const rawComposite =
+        fTrend * 0.26 +
+        fSmc * 0.28 +
+        fOrderflow * 0.18 +
+        fBook * 0.10 +
+        fMomentum * 0.10 +
+        fFunding * 0.08;
+
+      const direction = rawComposite >= 10 ? 'LONG' : rawComposite <= -10 ? 'SHORT' : 'NEUTRAL';
+      const chopPenalty = chop > 61.8 ? (chop - 61.8) * 1.15 : 0;
+      const convictionScore = Math.round(
+        Math.min(98, Math.max(18, 42 + Math.abs(rawComposite) * 0.78 - chopPenalty))
+      );
+
+      const distFromEmaAtr = Math.abs(curPx - e20) / curAtr;
+      const isChopZone = chop >= 61.8 && !smc.sweepSignal;
+      const isOverExtended = distFromEmaAtr > 1.35 && !smc.sweepSignal;
+
+      let signalGrade = 'WAIT';
+      let verdictTitle = '⚪ 結構中性觀望';
+      let entryTypeLabel = '建議進場價 (Entry)';
+      let entryPx = curPx;
+      let slPx = curPx - curAtr * 1.5;
+      let tp1Px = curPx + curAtr * 2.25;
+      let tp2Px = curPx + curAtr * 4.0;
+      let reasoning = '';
+
+      if (isChopZone) {
+        signalGrade = 'CHOP';
+        verdictTitle = '🚫 鐵絲網震盪禁區 (空手保護)';
+        reasoning = `Choppiness 震盪指數高達 ${chop.toFixed(1)} (>61.8)，均線糾纏缺乏機構位移。市價開單極易遭遇雙巴掃損，建議等待區間外側 (${formatPrice(smc.bslPrice)} / ${formatPrice(smc.sslPrice)}) 出現獵殺後再出手。`;
+      } else if (direction === 'LONG') {
+        if (isOverExtended) {
+          signalGrade = 'AMBUSH';
+          verdictTitle = '⏳ 多頭趨勢 · 建議限價埋伏 (勿追高)';
+          entryTypeLabel = '建議限價埋伏買點 (Maker 0.02%)';
+          entryPx = smc.bullishOB ? smc.bullishOB.top : (e20 + vwapVal) / 2;
+          slPx = smc.bullishOB ? (smc.bullishOB.bottom - curAtr * 0.25) : (entryPx - curAtr * 1.45);
+        } else if (convictionScore >= 72) {
+          signalGrade = 'A_PLUS';
+          verdictTitle = '🔥 A+ 多頭立即狙擊訊號';
+          entryTypeLabel = '市價 / 盤口狙擊買點';
+          entryPx = curPx;
+          if (smc.sweepSignal && smc.sweepSignal.type === 'BULL_SWEEP') {
+            slPx = smc.sweepSignal.extreme - curAtr * 0.25;
+          } else if (smc.bullishOB && curPx <= smc.bullishOB.top * 1.006) {
+            slPx = smc.bullishOB.bottom - curAtr * 0.25;
+          } else {
+            slPx = Math.min(curPx - curAtr * 1.35, Math.max(smc.recentSL.price - curAtr * 0.2, curPx - curAtr * 2.6));
+          }
+        } else {
+          signalGrade = 'B_SIGNAL';
+          verdictTitle = '🟢 偏多共振 · 右側輕倉/等回踩';
+          entryPx = smc.bullishOB && smc.bullishOB.top > curPx - curAtr * 1.2 ? smc.bullishOB.top : curPx;
+          slPx = entryPx - curAtr * 1.45;
+        }
+
+        const riskDist = Math.max(entryPx - slPx, curAtr * 0.55);
+        slPx = entryPx - riskDist;
+        tp1Px = entryPx + riskDist * 1.5;
+        tp2Px = Math.max(entryPx + riskDist * 2.6, smc.bslPrice > entryPx + riskDist * 1.8 ? smc.bslPrice : entryPx + riskDist * 2.8);
+
+        const reasons = [];
+        if (smcNote) reasons.push(smcNote);
+        if (e20 > e50 && curPx > vwapVal) reasons.push('站穩 VWAP 與多頭均線之上');
+        if (smc.rsiDivergence === 'BULL_DIV') reasons.push('RSI(14) 底背離反轉確認');
+        if (fOrderflow > 15) reasons.push('主動買盤 CVD 佔優');
+        if (frPct < -0.02) reasons.push(`負資金費率 (${frPct.toFixed(3)}%) 提供軋空燃料`);
+        if (isOverExtended) reasons.push(`短線偏離 EMA20 達 ${distFromEmaAtr.toFixed(1)}x ATR，已自動換算下方 OB/均線回踩買點`);
+        reasoning = reasons.join(' ＋ ') || '多因子偏多排列，嚴格將止損置於結構低點外側以損定量執行。';
+      } else if (direction === 'SHORT') {
+        if (isOverExtended) {
+          signalGrade = 'AMBUSH';
+          verdictTitle = '⏳ 空頭趨勢 · 建議限價埋伏空 (勿追空)';
+          entryTypeLabel = '建議限價反抽空點 (Maker 0.02%)';
+          entryPx = smc.bearishOB ? smc.bearishOB.bottom : (e20 + vwapVal) / 2;
+          slPx = smc.bearishOB ? (smc.bearishOB.top + curAtr * 0.25) : (entryPx + curAtr * 1.45);
+        } else if (convictionScore >= 72) {
+          signalGrade = 'A_PLUS';
+          verdictTitle = '🔴 A+ 空頭立即狙擊訊號';
+          entryTypeLabel = '市價 / 盤口狙擊空點';
+          entryPx = curPx;
+          if (smc.sweepSignal && smc.sweepSignal.type === 'BEAR_SWEEP') {
+            slPx = smc.sweepSignal.extreme + curAtr * 0.25;
+          } else if (smc.bearishOB && curPx >= smc.bearishOB.bottom * 0.994) {
+            slPx = smc.bearishOB.top + curAtr * 0.25;
+          } else {
+            slPx = Math.max(curPx + curAtr * 1.35, Math.min(smc.recentSH.price + curAtr * 0.2, curPx + curAtr * 2.6));
+          }
+        } else {
+          signalGrade = 'B_SIGNAL';
+          verdictTitle = '🔴 偏空共振 · 右側輕倉/等反抽';
+          entryPx = smc.bearishOB && smc.bearishOB.bottom < curPx + curAtr * 1.2 ? smc.bearishOB.bottom : curPx;
+          slPx = entryPx + curAtr * 1.45;
+        }
+
+        const riskDist = Math.max(slPx - entryPx, curAtr * 0.55);
+        slPx = entryPx + riskDist;
+        tp1Px = entryPx - riskDist * 1.5;
+        tp2Px = Math.min(entryPx - riskDist * 2.6, smc.sslPrice < entryPx - riskDist * 1.8 ? smc.sslPrice : entryPx - riskDist * 2.8);
+
+        const reasons = [];
+        if (smcNote) reasons.push(smcNote);
+        if (e20 < e50 && curPx < vwapVal) reasons.push('受制於 VWAP 與空頭均線壓制');
+        if (smc.rsiDivergence === 'BEAR_DIV') reasons.push('RSI(14) 頂背離衰竭警報');
+        if (fOrderflow < -15) reasons.push('主動賣盤砸單 CVD 佔優');
+        if (frPct > 0.05) reasons.push(`資金費率過熱 (+${frPct.toFixed(3)}%) 多單擁擠易清算`);
+        if (isOverExtended) reasons.push(`短線乖離過大 (${distFromEmaAtr.toFixed(1)}x ATR)，建議於上方 OB/均線限價埋伏做空`);
+        reasoning = reasons.join(' ＋ ') || '空頭結構佔優，將止損嚴格設於前高或看跌 OB 遠端外側。';
+      } else {
+        reasoning = '多空六維因子力量拉鋸，盈虧比優勢不足，耐心等待流動性邊界測試。';
+      }
+
+      const riskAbs = Math.abs(entryPx - slPx);
+      const rewardAbs = Math.abs(tp2Px - entryPx);
+      const rrRatio = riskAbs > 0 ? rewardAbs / riskAbs : 2.0;
+
+      m.score = convictionScore;
+      m.direction = direction;
+      m.signalGrade = signalGrade;
+      m.verdictShort = signalGrade === 'A_PLUS'
+        ? (direction === 'LONG' ? '🔥 A+狙擊多' : '🔴 A+狙擊空')
+        : signalGrade === 'AMBUSH'
+        ? (direction === 'LONG' ? '⏳ 埋伏OB多' : '⏳ 埋伏OB空')
+        : signalGrade === 'CHOP'
+        ? '🚫 震盪禁區'
+        : (direction === 'LONG' ? '🟢 偏多觀察' : direction === 'SHORT' ? '🔴 偏空觀察' : '⚪ 觀望');
+
+      const alertKey = `${instId}_${tf}_${direction}`;
+      const nowTs = Date.now();
+      if (emitAlerts && signalGrade === 'A_PLUS' && (!state.lastAlertMap[alertKey] || nowTs - state.lastAlertMap[alertKey] > 180000)) {
+        state.lastAlertMap[alertKey] = nowTs;
+        playSonarAlert('sniper');
+        pushRadarEvent(
+          direction === 'LONG' ? '🟢' : '🔴',
+          `${m.shortName} (${tf}) 觸發 A+ 狙擊訊號 [${convictionScore}分]`,
+          `方向: ${direction === 'LONG' ? '做多' : '做空'} · 進場 ${formatPrice(entryPx)} / 止損 ${formatPrice(slPx)}`,
+          direction === 'LONG' ? 'long' : 'short'
+        );
+      }
+
+      const result = {
+        instId,
+        tf,
+        ind,
+        smc,
+        curPx,
+        curAtr,
+        chop,
+        direction,
+        score: convictionScore,
+        signalGrade,
+        verdictTitle,
+        entryTypeLabel,
+        entryPx,
+        slPx,
+        tp1Px,
+        tp2Px,
+        rrRatio,
+        reasoning,
+        factors: [
+          { name: '結構與均線/VWAP', val: fTrend },
+          { name: 'SMC 訂單塊與獵殺', val: fSmc },
+          { name: 'CVD 主動買賣吃單', val: fOrderflow },
+          { name: 'L2 五檔盤口深度', val: fBook },
+          { name: 'RSI 動能與背離', val: fMomentum },
+          { name: '資金費率反擁擠度', val: fFunding }
+        ]
+      };
+
+      if (instId === state.activeInstId && tf === state.activeTf) {
+        state.activeAnalysis = result;
+        renderActiveAnalysisUI(result);
+        scheduleChartDraw();
+      }
+      renderWatchlistMatrix();
+      return result;
+    }
+
+    /* =========================================================================
+       8. 高解析度 SMC × 量化狙擊 K 線 Canvas 繪圖引擎
+       ========================================================================= */
+    function scheduleChartDraw() {
+      if (state.rafScheduled) return;
+      state.rafScheduled = true;
+      requestAnimationFrame(() => {
+        state.rafScheduled = false;
+        drawQuantSniperChart();
+      });
+    }
+
+    function drawQuantSniperChart() {
+      const canvas = document.getElementById('radar-canvas');
+      if (!canvas || !canvas.parentElement) return;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const W = Math.floor(rect.width) || 340;
+      const H = Math.floor(rect.height) || 360;
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      if (canvas.width !== Math.floor(W * dpr) || canvas.height !== Math.floor(H * dpr)) {
+        canvas.width = Math.floor(W * dpr);
+        canvas.height = Math.floor(H * dpr);
+      }
+
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = '#07090c';
+      ctx.fillRect(0, 0, W, H);
+
+      const key = `${state.activeInstId}_${state.activeTf}`;
+      const allCandles = state.klineCache[key];
+      const analysis = state.activeAnalysis;
+      if (!allCandles || allCandles.length < 10) return;
+
+      const visibleCount = W < 520 ? 52 : 78;
+      const startIdx = Math.max(0, allCandles.length - visibleCount);
+      const slice = allCandles.slice(startIdx);
+
+      const rightAxisW = W < 480 ? 60 : 74;
+      const chartW = W - rightAxisW;
+      const mainH = Math.floor(H * 0.76);
+      const subTop = mainH + 6;
+      const subH = H - subTop - 16;
+
+      let minP = Infinity, maxP = -Infinity, maxV = 1;
+      slice.forEach(c => {
+        if (c.l < minP) minP = c.l;
+        if (c.h > maxP) maxP = c.h;
+        if (c.v > maxV) maxV = c.v;
+      });
+
+      if (state.layers.plan && analysis && analysis.signalGrade !== 'CHOP' && analysis.direction !== 'NEUTRAL') {
+        minP = Math.min(minP, analysis.slPx, analysis.tp1Px, analysis.entryPx);
+        maxP = Math.max(maxP, analysis.slPx, analysis.tp1Px, analysis.entryPx);
+        const span = maxP - minP;
+        if (Math.abs(analysis.tp2Px - analysis.entryPx) < span * 1.1) {
+          minP = Math.min(minP, analysis.tp2Px);
+          maxP = Math.max(maxP, analysis.tp2Px);
+        }
+      }
+
+      const pad = (maxP - minP) * 0.1 || 1;
+      minP -= pad;
+      maxP += pad;
+
+      const priceToY = (p) => 12 + (1 - (p - minP) / (maxP - minP)) * (mainH - 24);
+      const totalSlots = slice.length + 5;
+      const slotW = (chartW - 14) / totalSlots;
+      const bodyW = Math.max(2.5, Math.min(11, slotW * 0.68));
+      const idxToX = (localIdx) => 8 + localIdx * slotW + slotW * 0.5;
+
+      ctx.strokeStyle = '#131922';
+      ctx.lineWidth = 1;
+      ctx.fillStyle = '#6b7280';
+      ctx.font = '10px ui-monospace, SFMono-Regular, Menlo, monospace';
+      for (let i = 0; i <= 5; i++) {
+        const p = minP + ((maxP - minP) * i) / 5;
+        const y = Math.round(priceToY(p)) + 0.5;
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(chartW, y);
+        ctx.stroke();
+        ctx.fillText(formatPrice(p), chartW + 5, y + 3);
+      }
+
+      if (state.layers.smc && analysis && analysis.smc) {
+        const { bullishOB, bearishOB, fvgs } = analysis.smc;
+        const drawZone = (fromGlobalIdx, topP, botP, fillCol, borderCol, label) => {
+          const localStart = Math.max(0, fromGlobalIdx - startIdx);
+          const x1 = 8 + localStart * slotW;
+          const x2 = chartW - 4;
+          const y1 = priceToY(topP);
+          const y2 = priceToY(botP);
+          ctx.fillStyle = fillCol;
+          ctx.fillRect(x1, y1, Math.max(16, x2 - x1), Math.max(2, y2 - y1));
+          ctx.strokeStyle = borderCol;
+          ctx.lineWidth = 1;
+          ctx.strokeRect(x1, y1, Math.max(16, x2 - x1), Math.max(2, y2 - y1));
+          ctx.fillStyle = borderCol;
+          ctx.font = 'bold 10px system-ui, sans-serif';
+          ctx.fillText(label, x1 + 5, y1 + 11);
+        };
+
+        if (bullishOB) {
+          drawZone(bullishOB.idx, bullishOB.top, bullishOB.bottom, 'rgba(0, 192, 118, 0.14)', 'rgba(0, 192, 118, 0.65)', `機構看漲 OB (${formatPrice(bullishOB.bottom)}~${formatPrice(bullishOB.top)})`);
+        }
+        if (bearishOB) {
+          drawZone(bearishOB.idx, bearishOB.top, bearishOB.bottom, 'rgba(255, 77, 79, 0.14)', 'rgba(255, 77, 79, 0.65)', `機構看跌 OB (${formatPrice(bearishOB.bottom)}~${formatPrice(bearishOB.top)})`);
+        }
+        fvgs.forEach(g => {
+          if (g.type === 'BULL') {
+            drawZone(g.idx, g.top, g.bottom, 'rgba(56, 189, 248, 0.09)', 'rgba(56, 189, 248, 0.35)', 'FVG 多頭失衡區');
+          } else {
+            drawZone(g.idx, g.top, g.bottom, 'rgba(192, 132, 252, 0.09)', 'rgba(192, 132, 252, 0.35)', 'FVG 空頭失衡區');
+          }
+        });
+      }
+
+      if (state.layers.liq && analysis && analysis.smc) {
+        const { bslPrice, sslPrice, sweepSignal } = analysis.smc;
+        const drawLiqLine = (px, text, col) => {
+          if (px < minP || px > maxP) return;
+          const y = priceToY(px);
+          ctx.save();
+          ctx.strokeStyle = col;
+          ctx.setLineDash([4, 4]);
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(10, y);
+          ctx.lineTo(chartW - 10, y);
+          ctx.stroke();
+          ctx.fillStyle = col;
+          ctx.font = 'bold 10px ui-monospace, sans-serif';
+          ctx.fillText(text, 10, y - 4);
+          ctx.restore();
+        };
+        drawLiqLine(bslPrice, `$$$ 上方買方流動性池 BSL (${formatPrice(bslPrice)})`, '#f59e0b');
+        drawLiqLine(sslPrice, `$$$ 下方賣方流動性池 SSL (${formatPrice(sslPrice)})`, '#f59e0b');
+
+        if (sweepSignal && sweepSignal.idx >= startIdx) {
+          const lx = idxToX(sweepSignal.idx - startIdx);
+          const ly = priceToY(sweepSignal.extreme);
+          ctx.fillStyle = sweepSignal.type === 'BULL_SWEEP' ? '#00c076' : '#ff4d4f';
+          ctx.font = 'bold 11px system-ui, sans-serif';
+          ctx.fillText(
+            sweepSignal.type === 'BULL_SWEEP' ? '⚡獵殺破底翻' : '⚡獵殺假突破',
+            Math.max(6, lx - 28),
+            sweepSignal.type === 'BULL_SWEEP' ? Math.min(mainH - 6, ly + 14) : Math.max(14, ly - 8)
+          );
+        }
+      }
+
+      const volMaxH = mainH * 0.16;
+      for (let i = 0; i < slice.length; i++) {
+        const c = slice[i];
+        const x = idxToX(i);
+        const vh = (c.v / maxV) * volMaxH;
+        ctx.fillStyle = c.c >= c.o ? 'rgba(0, 192, 118, 0.20)' : 'rgba(255, 77, 79, 0.20)';
+        ctx.fillRect(x - bodyW / 2, mainH - vh, bodyW, vh);
+      }
+
+      for (let i = 0; i < slice.length; i++) {
+        const c = slice[i];
+        const x = idxToX(i);
+        const bull = c.c >= c.o;
+        const col = bull ? '#00c076' : '#ff4d4f';
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 1.25;
+        ctx.beginPath();
+        ctx.moveTo(x, priceToY(c.h));
+        ctx.lineTo(x, priceToY(c.l));
+        ctx.stroke();
+
+        const yO = priceToY(c.o);
+        const yC = priceToY(c.c);
+        ctx.fillStyle = col;
+        ctx.fillRect(x - bodyW / 2, Math.min(yO, yC), bodyW, Math.max(1.5, Math.abs(yC - yO)));
+      }
+
+      if (state.layers.vwap && analysis && analysis.ind) {
+        const drawCurve = (arr, color, width = 1.5, dashed = false) => {
+          ctx.save();
+          ctx.strokeStyle = color;
+          ctx.lineWidth = width;
+          if (dashed) ctx.setLineDash([3, 3]);
+          ctx.beginPath();
+          for (let i = 0; i < slice.length; i++) {
+            const val = arr[startIdx + i];
+            const x = idxToX(i);
+            const y = priceToY(val);
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+          ctx.restore();
+        };
+        drawCurve(analysis.ind.ema20, '#38bdf8', 1.5, false);
+        drawCurve(analysis.ind.ema50, '#c084fc', 1.4, false);
+        drawCurve(analysis.ind.vwap, '#fbbf24', 1.3, true);
+      }
+
+      if (state.layers.plan && analysis && analysis.signalGrade !== 'CHOP' && analysis.direction !== 'NEUTRAL') {
+        const xPlanStart = idxToX(Math.max(0, slice.length - 5));
+        const xPlanEnd = chartW - 2;
+        const yE = priceToY(analysis.entryPx);
+        const ySL = priceToY(analysis.slPx);
+        const yTP1 = priceToY(analysis.tp1Px);
+        const yTP2 = Math.max(8, Math.min(mainH - 8, priceToY(analysis.tp2Px)));
+
+        ctx.fillStyle = 'rgba(255, 77, 79, 0.13)';
+        ctx.fillRect(xPlanStart, Math.min(yE, ySL), xPlanEnd - xPlanStart, Math.abs(ySL - yE));
+        ctx.fillStyle = 'rgba(0, 192, 118, 0.13)';
+        ctx.fillRect(xPlanStart, Math.min(yE, yTP2), xPlanEnd - xPlanStart, Math.abs(yTP2 - yE));
+
+        const drawSniperTag = (y, col, txt) => {
+          if (y < 6 || y > mainH - 4) return;
+          ctx.save();
+          ctx.strokeStyle = col;
+          ctx.lineWidth = 1.3;
+          ctx.setLineDash([5, 3]);
+          ctx.beginPath();
+          ctx.moveTo(xPlanStart - 16, y);
+          ctx.lineTo(chartW, y);
+          ctx.stroke();
+          ctx.fillStyle = col;
+          ctx.font = 'bold 10px ui-monospace, sans-serif';
+          ctx.fillText(txt, Math.max(12, xPlanStart - 115), y - 4);
+          ctx.restore();
+        };
+
+        drawSniperTag(yE, '#38bdf8', `🎯進場 ${formatPrice(analysis.entryPx)}`);
+        drawSniperTag(ySL, '#ff4d4f', `🛑止損 ${formatPrice(analysis.slPx)}`);
+        drawSniperTag(yTP1, '#00c076', `✅TP1 ${formatPrice(analysis.tp1Px)}`);
+        if (analysis.tp2Px >= minP && analysis.tp2Px <= maxP) {
+          drawSniperTag(priceToY(analysis.tp2Px), '#10b981', `🏆TP2 ${formatPrice(analysis.tp2Px)}`);
+        }
+      }
+
+      const lastC = slice[slice.length - 1];
+      const liveY = Math.max(10, Math.min(mainH - 10, priceToY(lastC.c)));
+      const isUp = lastC.c >= lastC.o;
+      ctx.fillStyle = isUp ? '#00c076' : '#ff4d4f';
+      ctx.fillRect(chartW, liveY - 9, rightAxisW, 18);
+      ctx.fillStyle = isUp ? '#000000' : '#ffffff';
+      ctx.font = 'bold 10px ui-monospace, monospace';
+      ctx.fillText(formatPrice(lastC.c), chartW + 4, liveY + 3.5);
+
+      ctx.strokeStyle = '#222b38';
+      ctx.beginPath();
+      ctx.moveTo(0, mainH + 1);
+      ctx.lineTo(W, mainH + 1);
+      ctx.stroke();
+
+      if (analysis && analysis.ind) {
+        const rsiToY = (r) => subTop + (1 - r / 100) * subH;
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.04)';
+        ctx.fillRect(0, rsiToY(70), chartW, rsiToY(30) - rsiToY(70));
+
+        ctx.save();
+        ctx.strokeStyle = '#1b2330';
+        ctx.setLineDash([3, 3]);
+        [70, 50, 30].forEach(lv => {
+          const y = rsiToY(lv);
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(chartW, y);
+          ctx.stroke();
+          ctx.fillStyle = '#6b7280';
+          ctx.font = '9px ui-monospace, monospace';
+          ctx.fillText(String(lv), chartW + 5, y + 3);
+        });
+        ctx.restore();
+
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        for (let i = 0; i < slice.length; i++) {
+          const r = analysis.ind.rsi[startIdx + i];
+          const x = idxToX(i);
+          const y = rsiToY(r);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        const curR = analysis.ind.rsi[allCandles.length - 1];
+        const divTxt = analysis.smc.rsiDivergence === 'BULL_DIV' ? ' · 🟢底背離確認'
+          : analysis.smc.rsiDivergence === 'BEAR_DIV' ? ' · 🔴頂背離警報' : '';
+        ctx.fillStyle = '#9ca3af';
+        ctx.font = '10px ui-monospace, sans-serif';
+        ctx.fillText(`RSI(14): ${curR.toFixed(1)}${divTxt}  |  藍:EMA20 紫:EMA50 黃:VWAP`, 8, subTop + 11);
+      }
+
+      if (state.hoverCandleIdx >= 0 && state.hoverCandleIdx < slice.length) {
+        const hx = idxToX(state.hoverCandleIdx);
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+        ctx.setLineDash([2, 2]);
+        ctx.beginPath();
+        ctx.moveTo(hx, 0);
+        ctx.lineTo(hx, H);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      canvas._meta = { slotW, sliceLen: slice.length, startIdx, allCandles, ind: analysis ? analysis.ind : null };
+    }
+
+    /* =========================================================================
+       9. UI 渲染器與倉位精算、實盤狙擊追蹤器
+       ========================================================================= */
+    function renderWatchlistMatrix() {
+      const grid = document.getElementById('watchlist-grid');
+      if (!grid) return;
+
+      grid.innerHTML = state.watchlist.map(instId => {
+        const m = ensureMarketEntry(instId);
+        const isActive = instId === state.activeInstId;
+        const chgPos = m.chg24hPct >= 0;
+
+        const gradeBorder = isActive
+          ? 'border-sky-400 bg-sky-950/30 shadow-md shadow-sky-500/15'
+          : m.signalGrade === 'A_PLUS'
+          ? (m.direction === 'LONG' ? 'border-emerald-500/60 bg-emerald-950/20' : 'border-rose-500/60 bg-rose-950/20')
+          : 'border-okx-border bg-okx-bg/90 hover:border-gray-600';
+
+        const tagCls = m.signalGrade === 'A_PLUS'
+          ? (m.direction === 'LONG' ? 'bg-emerald-500/20 text-okx-green' : 'bg-rose-500/20 text-okx-red')
+          : m.signalGrade === 'AMBUSH'
+          ? 'bg-sky-500/20 text-sky-300'
+          : m.signalGrade === 'CHOP'
+          ? 'bg-amber-500/15 text-amber-300'
+          : 'bg-okx-card text-gray-400';
+
+        return `
+          <button type="button" data-inst="${instId}" id="wcard-${instId}" class="watch-card text-left p-2.5 rounded-xl border transition-all flex flex-col justify-between gap-1.5 ${gradeBorder}">
+            <div class="flex items-center justify-between w-full">
+              <span class="font-mono font-extrabold text-xs text-white">${m.shortName}</span>
+              <span class="font-mono text-[10px] font-bold ${chgPos ? 'text-okx-green' : 'text-okx-red'}">
+                ${chgPos ? '+' : ''}${m.chg24hPct.toFixed(2)}%
+              </span>
+            </div>
+            <div id="wpx-${instId}" class="font-mono font-bold text-xs sm:text-sm text-gray-100 truncate">
+              ${m.last > 0 ? formatPrice(m.last) : '同步中...'}
+            </div>
+            <div class="flex items-center justify-between w-full gap-1">
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-bold truncate ${tagCls}">${m.verdictShort}</span>
+              <span class="font-mono text-[10px] font-bold text-sky-300">${m.score}分</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('.watch-card').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.getAttribute('data-inst');
+          if (target && target !== state.activeInstId) selectActiveSymbol(target);
+        });
+      });
+    }
+
+    function updateWatchlistCardDOM(instId, prevPx) {
+      const m = state.markets[instId];
+      if (!m) return;
+      const pxEl = document.getElementById(`wpx-${instId}`);
+      if (pxEl) {
+        pxEl.textContent = formatPrice(m.last);
+        if (prevPx > 0 && m.last !== prevPx) {
+          pxEl.classList.remove('tick-up', 'tick-down');
+          void pxEl.offsetWidth;
+          pxEl.classList.add(m.last > prevPx ? 'tick-up' : 'tick-down');
+        }
+      }
+    }
+
+    function updateLivePriceDOM(px, prevPx) {
+      const el = document.getElementById('active-live-price');
+      if (!el) return;
+      el.textContent = `$${formatPrice(px)}`;
+      if (prevPx > 0 && px !== prevPx) {
+        const up = px > prevPx;
+        el.className = `font-mono font-black text-lg sm:text-xl tracking-tight px-1.5 rounded ${up ? 'text-okx-green tick-up' : 'text-okx-red tick-down'}`;
+      }
+      const m = state.markets[state.activeInstId];
+      if (m) {
+        const chgEl = document.getElementById('active-24h-chg');
+        const pos = m.chg24hPct >= 0;
+        chgEl.textContent = `${pos ? '+' : ''}${m.chg24hPct.toFixed(2)}%`;
+        chgEl.className = `px-1.5 py-0.5 rounded text-xs font-mono font-bold ${pos ? 'bg-emerald-500/15 text-okx-green' : 'bg-rose-500/15 text-okx-red'}`;
+      }
+    }
+
+    function updateActiveHeaderStats() {
+      const m = ensureMarketEntry(state.activeInstId);
+      const fr = m.fundingRate * 100;
+      const fEl = document.getElementById('active-funding');
+      if (fEl) {
+        fEl.textContent = `${fr >= 0 ? '+' : ''}${fr.toFixed(4)}%`;
+        fEl.className = fr > 0.05 ? 'text-rose-400' : fr < -0.02 ? 'text-okx-green' : 'text-gray-200';
+      }
+      if (state.activeAnalysis) {
+        const atrPct = (state.activeAnalysis.curAtr / Math.max(state.activeAnalysis.curPx, 1e-9)) * 100;
+        document.getElementById('active-atr').textContent = `${formatPrice(state.activeAnalysis.curAtr)} (${atrPct.toFixed(2)}%)`;
+        const chop = state.activeAnalysis.chop;
+        const cEl = document.getElementById('active-chop');
+        cEl.textContent = `${chop.toFixed(1)} ${chop >= 61.8 ? '(震盪)' : chop <= 42 ? '(強趨勢)' : '(正常)'}`;
+        cEl.className = chop >= 61.8 ? 'text-rose-400' : 'text-emerald-400';
+      }
+    }
+
+    function renderActiveAnalysisUI(res) {
+      updateActiveHeaderStats();
+
+      const badge = document.getElementById('sniper-verdict-badge');
+      badge.textContent = res.verdictTitle;
+      if (res.signalGrade === 'A_PLUS') {
+        badge.className = res.direction === 'LONG'
+          ? 'inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs sm:text-sm font-extrabold bg-emerald-500/20 text-okx-green border border-emerald-500/50'
+          : 'inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs sm:text-sm font-extrabold bg-rose-500/20 text-okx-red border border-rose-500/50';
+      } else if (res.signalGrade === 'AMBUSH') {
+        badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs sm:text-sm font-extrabold bg-sky-500/20 text-sky-300 border border-sky-500/40';
+      } else if (res.signalGrade === 'CHOP') {
+        badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs sm:text-sm font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/40';
+      } else {
+        badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs sm:text-sm font-extrabold bg-okx-card text-gray-200 border border-okx-border';
+      }
+
+      const scoreEl = document.getElementById('sniper-score-num');
+      scoreEl.textContent = String(res.score);
+      scoreEl.className = `font-mono text-2xl font-black ${res.score >= 72 ? 'text-okx-green' : res.score >= 58 ? 'text-sky-400' : 'text-amber-400'}`;
+
+      document.getElementById('sniper-reasoning-box').textContent = res.reasoning;
+      document.getElementById('plan-entry-type').textContent = res.entryTypeLabel;
+      document.getElementById('plan-entry-px').textContent = formatPrice(res.entryPx);
+      document.getElementById('plan-sl-px').textContent = formatPrice(res.slPx);
+      document.getElementById('plan-tp1-px').textContent = formatPrice(res.tp1Px);
+      document.getElementById('plan-tp2-px').textContent = formatPrice(res.tp2Px);
+
+      const slDistPct = (Math.abs(res.entryPx - res.slPx) / Math.max(res.entryPx, 1e-9)) * 100;
+      document.getElementById('plan-sl-pct').textContent = `-${slDistPct.toFixed(2)}%`;
+      document.getElementById('sniper-rr-tag').textContent = `預估盈虧比 1 : ${res.rrRatio.toFixed(1)}`;
+
+      const fBias = document.getElementById('factor-bias-tag');
+      fBias.textContent = res.direction === 'LONG' ? '多頭共振佔優' : res.direction === 'SHORT' ? '空頭共振佔優' : '多空拉鋸';
+      fBias.className = `text-[11px] font-mono font-bold ${res.direction === 'LONG' ? 'text-okx-green' : res.direction === 'SHORT' ? 'text-okx-red' : 'text-gray-400'}`;
+
+      const fList = document.getElementById('six-factors-list');
+      fList.innerHTML = res.factors.map(f => {
+        const v = Math.max(-100, Math.min(100, Math.round(f.val)));
+        const pct = Math.round((v + 100) / 2);
+        const col = v > 12 ? 'text-okx-green' : v < -12 ? 'text-okx-red' : 'text-gray-400';
+        const barCol = v > 12 ? 'bg-okx-green' : v < -12 ? 'bg-okx-red' : 'bg-gray-500';
+        return `
+          <div>
+            <div class="flex justify-between text-[11px] mb-0.5">
+              <span class="text-gray-300">${f.name}</span>
+              <span class="font-mono font-bold ${col}">${v > 0 ? '+' : ''}${v}</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-okx-bg border border-okx-border/70 overflow-hidden">
+              <div class="h-full ${barCol} transition-all duration-300" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      updatePositionCalculator();
+    }
+
+    function renderOrderflowUI() {
+      const { buyVolUsdt, sellVolUsdt, cvdUsdt, bidDepthUsdt, askDepthUsdt, trades } = state.orderflow;
+      const totVol = buyVolUsdt + sellVolUsdt;
+      const buyPct = totVol > 0 ? Math.round((buyVolUsdt / totVol) * 100) : 50;
+      const sellPct = 100 - buyPct;
+
+      document.getElementById('taker-buy-pct').textContent = `主動買 ${buyPct}%`;
+      document.getElementById('taker-sell-pct').textContent = `${sellPct}% 主動賣`;
+      document.getElementById('taker-buy-bar').style.width = `${buyPct}%`;
+
+      const cvdEl = document.getElementById('cvd-net-badge');
+      const cvdK = cvdUsdt / 1000;
+      cvdEl.textContent = `CVD ${cvdK >= 0 ? '+' : ''}${cvdK.toFixed(1)}K U`;
+      cvdEl.className = `text-[11px] font-mono font-bold ${cvdUsdt > 0 ? 'text-okx-green' : cvdUsdt < 0 ? 'text-okx-red' : 'text-gray-300'}`;
+
+      const totBook = bidDepthUsdt + askDepthUsdt;
+      const bidPct = totBook > 0 ? Math.round((bidDepthUsdt / totBook) * 100) : 50;
+      const askPct = 100 - bidPct;
+      document.getElementById('ob-bid-pct').textContent = `委買牆 ${bidPct}%`;
+      document.getElementById('ob-ask-pct').textContent = `${askPct}% 委賣牆`;
+      document.getElementById('ob-bid-bar').style.width = `${bidPct}%`;
+
+      const tape = document.getElementById('live-trades-tape');
+      if (trades.length > 0) {
+        tape.innerHTML = trades.slice(0, 8).map(t => {
+          const isB = t.side === 'BUY';
+          const isWhale = t.notionalUsdt >= 25000;
+          return `
+            <div class="flex justify-between items-center ${isWhale ? 'bg-amber-500/10 px-1 rounded' : ''}">
+              <span class="${isB ? 'text-okx-green' : 'text-okx-red'} font-bold">
+                ${isB ? '▲買' : '▼賣'} ${formatPrice(t.px)}
+              </span>
+              <span class="${isWhale ? 'text-amber-300 font-bold' : 'text-gray-300'}">
+                $${t.notionalUsdt >= 1000 ? (t.notionalUsdt / 1000).toFixed(1) + 'K' : t.notionalUsdt.toFixed(0)}
+              </span>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function updatePositionCalculator() {
+      const res = state.activeAnalysis;
+      const equity = parseFloat(document.getElementById('risk-equity').value) || 0;
+      const riskPct = parseFloat(document.getElementById('risk-pct').value) || 0;
+      const lev = parseFloat(document.getElementById('risk-leverage').value) || 10;
+
+      try {
+        localStorage.setItem('okx_sniper_equity', String(equity));
+        localStorage.setItem('okx_sniper_riskpct', String(riskPct));
+        localStorage.setItem('okx_sniper_leverage', String(lev));
+      } catch (_) {}
+
+      const ctVal = OKX_CT_VAL[state.activeInstId] || 1;
+      const coinName = state.activeInstId.replace('-USDT-SWAP', '');
+      document.getElementById('ctval-hint').textContent = `1張=${ctVal} ${coinName}`;
+
+      if (!res || equity <= 0 || riskPct <= 0) return;
+
+      const riskUsd = equity * (riskPct / 100);
+      const slDistRatio = Math.max(Math.abs(res.entryPx - res.slPx) / Math.max(res.entryPx, 1e-9), 0.0005);
+      const notionalUsdt = riskUsd / slDistRatio;
+      const qtyCoins = notionalUsdt / Math.max(res.entryPx, 1e-9);
+      const contracts = qtyCoins / ctVal;
+      const reqMargin = notionalUsdt / lev;
+      const effLev = notionalUsdt / equity;
+
+      const feeRate = res.signalGrade === 'AMBUSH' ? 0.0007 : 0.001;
+      const estFeeUsd = notionalUsdt * feeRate;
+      const netWinUsd = riskUsd * res.rrRatio - estFeeUsd;
+      const feeShareOfRisk = (estFeeUsd / Math.max(riskUsd, 0.01)) * 100;
+
+      document.getElementById('out-pos-coins').textContent = `${qtyCoins >= 100 ? qtyCoins.toFixed(1) : qtyCoins >= 1 ? qtyCoins.toFixed(3) : qtyCoins.toFixed(4)} ${coinName}`;
+      document.getElementById('out-pos-contracts').textContent = `${contracts >= 10 ? Math.round(contracts) : contracts.toFixed(1)} 張`;
+      document.getElementById('out-pos-notional').textContent = `$${Math.round(notionalUsdt).toLocaleString()} USDT`;
+      document.getElementById('out-pos-margin').textContent = `$${reqMargin.toFixed(1)} U (實質 ${effLev.toFixed(2)}x)`;
+      document.getElementById('out-loss-usd').textContent = `-$${riskUsd.toFixed(1)}`;
+      document.getElementById('out-win-usd').textContent = `+$${Math.max(0, netWinUsd).toFixed(1)}`;
+
+      const feeWarn = document.getElementById('fee-warning-line');
+      if (reqMargin > equity) {
+        feeWarn.innerHTML = `<span class="text-rose-400 font-bold">⚠️ 保證金不足 (${reqMargin.toFixed(0)}U > 本金)：請將槓桿調至 ${Math.ceil(effLev + 1)}x 以上（不影響定額止損金額）</span>`;
+      } else if (feeShareOfRisk > 18) {
+        feeWarn.innerHTML = `<span class="text-amber-300">⚠️ 止損較窄，手續費 ($${estFeeUsd.toFixed(1)}) 佔單筆風險 ${feeShareOfRisk.toFixed(0)}%，建議用限價單 (Maker) 或切至 15m/1H 週期！</span>`;
+      } else {
+        feeWarn.innerHTML = `<span class="text-emerald-400">✅ 風控健康：雙邊手續費約 $${estFeeUsd.toFixed(2)} (僅佔風險 ${feeShareOfRisk.toFixed(0)}%)</span>`;
+      }
+    }
+
+    /* =========================================================================
+       10. 實盤鎖定狙擊單即時驗證艙
+       ========================================================================= */
+    function persistTrackerState() {
+      savePersistedJson('okx_sniper_tracked_trades_v3', state.trackedTrades.slice(0, 20));
+      savePersistedJson('okx_sniper_tracker_hist_v3', state.trackerHistory);
+    }
+
+    function lockCurrentSniperPlan() {
+      const res = state.activeAnalysis;
+      if (!res || res.direction === 'NEUTRAL' || res.signalGrade === 'CHOP') {
+        showToast('⚠️ 當前盤面處於震盪禁區或無明確方向，系統拒絕鎖定低勝率交易！', 'short');
+        return;
+      }
+
+      const isMarketFill = res.signalGrade !== 'AMBUSH';
+      const order = {
+        id: Date.now(),
+        instId: res.instId,
+        shortName: res.instId.replace('-USDT-SWAP', ''),
+        tf: res.tf,
+        side: res.direction,
+        status: isMarketFill ? 'ACTIVE' : 'PENDING_LIMIT',
+        entry: res.entryPx,
+        sl: res.slPx,
+        tp1: res.tp1Px,
+        tp2: res.tp2Px,
+        hitTp1: false,
+        liveR: 0
+      };
+
+      state.trackedTrades.unshift(order);
+      persistTrackerState();
+      playSonarAlert('click');
+      showToast(
+        `📌 已鎖定 ${order.shortName} ${order.side === 'LONG' ? '多單' : '空單'}計畫 (${isMarketFill ? '按現價即時追蹤' : '等待實盤觸價進場'})`,
+        order.side === 'LONG' ? 'long' : 'short'
+      );
+      renderTrackedOrders();
+    }
+
+    function evaluateTrackedTradesOnTick(instId, livePx) {
+      if (!state.trackedTrades.length) return;
+      let changed = false;
+      let statusMutated = false;
+
+      state.trackedTrades.forEach(tr => {
+        if (tr.instId !== instId || tr.status === 'CLOSED') return;
+        const risk = Math.max(Math.abs(tr.entry - tr.sl), 1e-9);
+
+        if (tr.status === 'PENDING_LIMIT') {
+          const filled = (tr.side === 'LONG' && livePx <= tr.entry) || (tr.side === 'SHORT' && livePx >= tr.entry);
+          if (filled) {
+            tr.status = 'ACTIVE';
+            changed = true;
+            statusMutated = true;
+            playSonarAlert('sniper');
+            showToast(`🎯 實盤觸價成交！${tr.shortName} 限價埋伏${tr.side === 'LONG' ? '多單' : '空單'}已進場`, tr.side === 'LONG' ? 'long' : 'short');
+          }
+        }
+
+        if (tr.status === 'ACTIVE') {
+          const pnl = tr.side === 'LONG' ? (livePx - tr.entry) : (tr.entry - livePx);
+          tr.liveR = pnl / risk;
+          changed = true;
+
+          if (!tr.hitTp1 && ((tr.side === 'LONG' && livePx >= tr.tp1) || (tr.side === 'SHORT' && livePx <= tr.tp1))) {
+            tr.hitTp1 = true;
+            statusMutated = true;
+            playSonarAlert('tp');
+            showToast(`✅ ${tr.shortName} 實盤達標 TP1 (+1.5R)！已自動移至保本防守`, 'long');
+          }
+
+          if ((tr.side === 'LONG' && livePx >= tr.tp2) || (tr.side === 'SHORT' && livePx <= tr.tp2)) {
+            tr.status = 'CLOSED';
+            const finalR = Math.abs(tr.tp2 - tr.entry) / risk;
+            tr.resultText = `🏆 TP2 止盈 (+${finalR.toFixed(2)}R)`;
+            state.trackerHistory.wins++;
+            state.trackerHistory.totalR += finalR;
+            statusMutated = true;
+            playSonarAlert('tp');
+            pushRadarEvent('🏆', `${tr.shortName} 實盤追蹤單完美止盈 TP2`, `實盤收穫 +${finalR.toFixed(2)}R`, 'long');
+          } else {
+            const effSl = tr.hitTp1 ? tr.entry : tr.sl;
+            if ((tr.side === 'LONG' && livePx <= effSl) || (tr.side === 'SHORT' && livePx >= effSl)) {
+              tr.status = 'CLOSED';
+              statusMutated = true;
+              if (tr.hitTp1) {
+                tr.resultText = `🛡️ TP1後保本 (+0.75R)`;
+                state.trackerHistory.wins++;
+                state.trackerHistory.totalR += 0.75;
+              } else {
+                tr.resultText = `🛑 結構止損 (-1.00R)`;
+                state.trackerHistory.losses++;
+                state.trackerHistory.totalR -= 1.0;
+              }
+            }
+          }
+        }
+      });
+
+      if (statusMutated) persistTrackerState();
+      if (changed) renderTrackedOrders();
+    }
+
+    function renderTrackedOrders() {
+      const { wins, losses, totalR } = state.trackerHistory;
+      const tot = wins + losses;
+      const wr = tot > 0 ? Math.round((wins / tot) * 100) : 0;
+      document.getElementById('tracker-stats-badge').textContent =
+        `勝率 ${wr}% (${wins}W/${losses}L) · ${totalR >= 0 ? '+' : ''}${totalR.toFixed(1)}R`;
+
+      const box = document.getElementById('tracked-orders-list');
+      if (!state.trackedTrades.length) {
+        box.innerHTML = '<div class="text-gray-500 font-sans text-center py-3">點擊上方「鎖定此狙擊計畫」，系統將以即時實盤價格自動驗證進場、止損與止盈表現！</div>';
+        return;
+      }
+
+      box.innerHTML = state.trackedTrades.slice(0, 12).map(tr => {
+        const isL = tr.side === 'LONG';
+        const rCol = (tr.liveR || 0) >= 0 ? 'text-okx-green' : 'text-okx-red';
+        return `
+          <div class="p-2.5 rounded-xl bg-okx-bg border border-okx-border flex flex-col gap-1">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-1.5">
+                <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${isL ? 'bg-emerald-500/20 text-okx-green' : 'bg-rose-500/20 text-okx-red'}">${tr.side}</span>
+                <span class="font-bold text-white">${tr.shortName}</span>
+                <span class="text-[10px] text-gray-500">${tr.tf}</span>
+              </div>
+              ${tr.status === 'CLOSED'
+                ? `<span class="text-[11px] font-bold ${(tr.resultText || '').includes('-') ? 'text-okx-red' : 'text-okx-green'}">${tr.resultText}</span>`
+                : tr.status === 'PENDING_LIMIT'
+                ? `<span class="text-[11px] text-sky-300">⏳ 待觸價 ${formatPrice(tr.entry)}</span>`
+                : `<span class="font-bold ${rCol}">${(tr.liveR || 0) >= 0 ? '+' : ''}${(tr.liveR || 0).toFixed(2)}R ${tr.hitTp1 ? '(已保本)' : ''}</span>`
+              }
+            </div>
+            <div class="flex justify-between text-[10px] text-gray-400">
+              <span>進: ${formatPrice(tr.entry)}</span>
+              <span>損: ${formatPrice(tr.sl)}</span>
+              <span>盈: ${formatPrice(tr.tp2)}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /* =========================================================================
+       11. 幣種切換、週期切換與背景多幣種自動巡檢排程
+       ========================================================================= */
+    async function loadActiveSymbolAndAnalyze(instId, tf) {
+      const loader = document.getElementById('chart-mini-loader');
+      const loaderTxt = document.getElementById('chart-mini-loader-text');
+      if (loader) {
+        loader.classList.remove('hidden');
+        loaderTxt.textContent = `同步 ${instId.replace('-USDT-SWAP', '')} (${tf}) 實盤結構...`;
+      }
+
+      const { source, candles } = await fetchHistoricalCandlesFast(instId, tf);
+      state.klineCache[`${instId}_${tf}`] = candles;
+      state.klineSourceName = source;
+
+      const srcBadge = document.getElementById('kline-source-badge');
+      if (srcBadge) srcBadge.textContent = `📊 ${source}`;
+
+      const m = ensureMarketEntry(instId);
+      if (m.last <= 0 && candles.length > 0) {
+        m.last = candles[candles.length - 1].c;
+      }
+      if (instId === state.activeInstId) {
+        updateLivePriceDOM(m.last, 0);
+      }
+
+      runQuantSniperEngine(instId, tf, false);
+      if (loader) loader.classList.add('hidden');
+    }
+
+    function selectActiveSymbol(instId) {
+      playSonarAlert('click');
+      state.activeInstId = instId;
+      state.hoverCandleIdx = -1;
+      state.orderflow = { trades: [], buyVolUsdt: 0, sellVolUsdt: 0, cvdUsdt: 0, bidDepthUsdt: 0, askDepthUsdt: 0 };
+      document.getElementById('active-inst-title').textContent = instId;
+      document.getElementById('live-trades-tape').innerHTML = '<div class="text-gray-500 text-center py-2">切換即時訂單流訂閱中...</div>';
+      renderOrderflowUI();
+      renderWatchlistMatrix();
+
+      subscribeActiveOrderflowOnOkx();
+      subscribeActiveCandleOnOkx();
+
+      const cacheKey = `${instId}_${state.activeTf}`;
+      if (state.klineCache[cacheKey]) {
+        runQuantSniperEngine(instId, state.activeTf, false);
+      }
+      loadActiveSymbolAndAnalyze(instId, state.activeTf);
+    }
+
+    function selectTimeframe(tf) {
+      if (tf === state.activeTf) return;
+      playSonarAlert('click');
+      state.activeTf = tf;
+      document.querySelectorAll('.tf-btn').forEach(b => {
+        const active = b.getAttribute('data-tf') === tf;
+        b.className = active
+          ? 'tf-btn px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-sky-500 text-black shadow'
+          : 'tf-btn px-2.5 py-1 rounded-lg text-xs font-mono font-bold text-gray-400 hover:text-white transition';
+      });
+      subscribeActiveCandleOnOkx();
+      loadActiveSymbolAndAnalyze(state.activeInstId, tf);
+    }
+
+    function addCustomWatchSymbol(inputId) {
+      const inp = document.getElementById(inputId);
+      if (!inp) return;
+      let raw = inp.value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+      if (!raw) return;
+      raw = raw.replace(/USDTSWAP$/, '').replace(/USDT$/, '');
+      const instId = `${raw}-USDT-SWAP`;
+      inp.value = '';
+
+      if (!state.watchlist.includes(instId)) {
+        state.watchlist.push(instId);
+        savePersistedJson('okx_sniper_watchlist_v3', state.watchlist);
+        ensureMarketEntry(instId);
+        if (state.wsPublic && state.wsPublic.readyState === WebSocket.OPEN) {
+          state.wsPublic.send(JSON.stringify({
+            op: 'subscribe',
+            args: [
+              { channel: 'tickers', instId },
+              { channel: 'funding-rate', instId }
+            ]
+          }));
+        }
+        showToast(`✅ 已新增並永久記憶監控合約：${instId}`);
+      }
+      selectActiveSymbol(instId);
+    }
+
+    async function backgroundRadarSweepAll() {
+      const tf = state.activeTf;
+      const others = state.watchlist.filter(id => id !== state.activeInstId);
+
+      for (let i = 0; i < others.length; i += 4) {
+        const batch = others.slice(i, i + 4);
+        await Promise.allSettled(batch.map(async (instId) => {
+          const { candles } = await fetchHistoricalCandlesFast(instId, tf);
+          state.klineCache[`${instId}_${tf}`] = candles;
+          const m = ensureMarketEntry(instId);
+          if (m.last <= 0 && candles.length) m.last = candles[candles.length - 1].c;
+          runQuantSniperEngine(instId, tf, true);
+        }));
+      }
+
+      const nowStr = new Date().toTimeString().slice(0, 8);
+      const infoEl = document.getElementById('scanner-cycle-info');
+      if (infoEl) infoEl.textContent = `全場 ${state.watchlist.length} 幣種掃描更新於 ${nowStr}`;
+    }
+
+    /* =========================================================================
+       12. 互動事件綁定、iOS 前後台無縫喚醒與毫秒級啟動
+       ========================================================================= */
+    function bindChartCrosshair() {
+      const canvas = document.getElementById('radar-canvas');
+      if (!canvas) return;
+
+      const onPointer = (clientX) => {
+        const meta = canvas._meta;
+        if (!meta) return;
+        const rect = canvas.getBoundingClientRect();
+        const idx = Math.floor((clientX - rect.left - 8) / meta.slotW);
+        if (idx >= 0 && idx < meta.sliceLen) {
+          if (state.hoverCandleIdx !== idx) {
+            state.hoverCandleIdx = idx;
+            scheduleChartDraw();
+          }
+          const gIdx = meta.startIdx + idx;
+          const c = meta.allCandles[gIdx];
+          const dt = new Date(c.t);
+          const tStr = `${String(dt.getMonth() + 1).padStart(2, '0')}/${String(dt.getDate()).padStart(2, '0')} ${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`;
+          const bull = c.c >= c.o;
+          const vwapTxt = meta.ind ? formatPrice(meta.ind.vwap[gIdx]) : '--';
+          const rsiTxt = meta.ind ? meta.ind.rsi[gIdx].toFixed(1) : '--';
+
+          document.getElementById('chart-crosshair-info').innerHTML = `
+            <span class="text-gray-400">${tStr}</span>
+            <span>O:<b class="text-white">${formatPrice(c.o)}</b></span>
+            <span>H:<b class="text-white">${formatPrice(c.h)}</b></span>
+            <span>L:<b class="text-white">${formatPrice(c.l)}</b></span>
+            <span>C:<b class="${bull ? 'text-okx-green' : 'text-okx-red'}">${formatPrice(c.c)}</b></span>
+            <span class="text-amber-300">VWAP:${vwapTxt}</span>
+            <span class="text-sky-300">RSI:${rsiTxt}</span>
+          `;
+        }
+      };
+
+      canvas.addEventListener('mousemove', e => onPointer(e.clientX));
+      canvas.addEventListener('touchmove', e => {
+        if (e.touches && e.touches[0]) onPointer(e.touches[0].clientX);
+      }, { passive: true });
+      canvas.addEventListener('mouseleave', () => {
+        state.hoverCandleIdx = -1;
+        scheduleChartDraw();
+      });
+    }
+
+    function bindEvents() {
+      try {
+        const savedEq = localStorage.getItem('okx_sniper_equity');
+        const savedRk = localStorage.getItem('okx_sniper_riskpct');
+        const savedLv = localStorage.getItem('okx_sniper_leverage');
+        if (savedEq) document.getElementById('risk-equity').value = savedEq;
+        if (savedRk) document.getElementById('risk-pct').value = savedRk;
+        if (savedLv) document.getElementById('risk-leverage').value = savedLv;
+      } catch (_) {}
+
+      renderTrackedOrders();
+      updatePwaEnvironmentStatus();
+      refreshGithubQuickLinks();
+
+      const pwaModal = document.getElementById('ios-pwa-modal');
+      document.getElementById('btn-open-pwa-modal').addEventListener('click', () => {
+        updatePwaEnvironmentStatus();
+        refreshGithubQuickLinks();
+        pwaModal.classList.remove('hidden');
+      });
+      document.getElementById('btn-close-pwa-modal').addEventListener('click', () => {
+        pwaModal.classList.add('hidden');
+      });
+      pwaModal.addEventListener('click', (e) => {
+        if (e.target === pwaModal) pwaModal.classList.add('hidden');
+      });
+
+      document.getElementById('btn-copy-full-html').addEventListener('click', copyFullAppSourceForIphone);
+      document.getElementById('btn-export-index-html').addEventListener('click', exportOrShareIndexHtmlOnIphone);
+      document.getElementById('btn-ota-hot-reload').addEventListener('click', forceCloudHotReload);
+      document.getElementById('btn-wakelock-toggle').addEventListener('click', toggleScreenWakeLock);
+
+      document.getElementById('btn-save-gh-user').addEventListener('click', () => {
+        const val = (document.getElementById('gh-username-input').value || '').trim().replace(/^@/, '');
+        try { localStorage.setItem('okx_sniper_gh_user', val); } catch (_) {}
+        refreshGithubQuickLinks();
+        if (val) showToast(`✅ 已記憶 GitHub 帳號：${val}，一鍵更新捷徑已開啟！`, 'long');
+      });
+
+      document.getElementById('btn-clear-tracker').addEventListener('click', () => {
+        state.trackedTrades = [];
+        state.trackerHistory = { wins: 0, losses: 0, totalR: 0 };
+        persistTrackerState();
+        renderTrackedOrders();
+        showToast('🧹 已清空實盤追蹤紀錄');
+      });
+
+      document.querySelectorAll('.tf-btn').forEach(btn => {
+        btn.addEventListener('click', () => selectTimeframe(btn.getAttribute('data-tf')));
+      });
+
+      const bindLayerBtn = (id, key, label, activeCls) => {
+        const btn = document.getElementById(id);
+        if (!btn) return;
+        btn.addEventListener('click', () => {
+          state.layers[key] = !state.layers[key];
+          btn.textContent = `${state.layers[key] ? '✓ ' : ''}${label}`;
+          btn.className = state.layers[key]
+            ? `px-2 py-0.5 rounded border text-[10px] font-bold ${activeCls}`
+            : 'px-2 py-0.5 rounded border border-okx-border bg-okx-card text-gray-500 text-[10px] font-bold';
+          scheduleChartDraw();
+        });
+      };
+      bindLayerBtn('toggle-layer-smc', 'smc', 'OB/FVG', 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300');
+      bindLayerBtn('toggle-layer-liq', 'liq', '流動性池', 'border-amber-500/40 bg-amber-500/15 text-amber-300');
+      bindLayerBtn('toggle-layer-plan', 'plan', '狙擊點位', 'border-sky-500/40 bg-sky-500/15 text-sky-300');
+      bindLayerBtn('toggle-layer-vwap', 'vwap', 'EMA/VWAP', 'border-purple-500/40 bg-purple-500/15 text-purple-300');
+
+      document.querySelectorAll('.copy-px-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const targetId = btn.getAttribute('data-copy-target');
+          const el = document.getElementById(targetId);
+          if (el) copyNumericSafe(el.textContent, '狙擊價格');
+        });
+      });
+      document.getElementById('btn-copy-coins').addEventListener('click', () => {
+        copyNumericSafe(document.getElementById('out-pos-coins').textContent, '開倉顆數');
+      });
+      document.getElementById('btn-copy-contracts').addEventListener('click', () => {
+        copyNumericSafe(document.getElementById('out-pos-contracts').textContent, 'OKX 合約張數');
+      });
+
+      ['risk-equity', 'risk-pct', 'risk-leverage'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.addEventListener('input', updatePositionCalculator);
+          el.addEventListener('change', updatePositionCalculator);
+        }
+      });
+
+      document.getElementById('btn-lock-sniper').addEventListener('click', lockCurrentSniperPlan);
+
+      document.getElementById('btn-sonar-toggle').addEventListener('click', () => {
+        state.sonarEnabled = !state.sonarEnabled;
+        const btn = document.getElementById('btn-sonar-toggle');
+        const lbl = document.getElementById('sonar-label');
+        if (state.sonarEnabled) {
+          btn.className = 'px-2 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-okx-green text-xs font-bold flex items-center gap-1 transition';
+          if (lbl) lbl.textContent = '聲納: 開';
+          playSonarAlert('click');
+        } else {
+          btn.className = 'px-2 py-1.5 rounded-xl bg-okx-card border border-okx-border text-gray-400 text-xs font-bold flex items-center gap-1 transition';
+          if (lbl) lbl.textContent = '聲納: 關';
+        }
+      });
+
+      document.getElementById('btn-force-sync').addEventListener('click', () => {
+        playSonarAlert('click');
+        showToast('⚡ 正在重新握手 OKX WebSocket 並刷新全市場結構...');
+        connectLiveWebSockets();
+        loadActiveSymbolAndAnalyze(state.activeInstId, state.activeTf);
+        backgroundRadarSweepAll();
+      });
+
+      document.getElementById('btn-add-symbol').addEventListener('click', () => addCustomWatchSymbol('custom-symbol-input'));
+      document.getElementById('custom-symbol-input').addEventListener('keydown', e => {
+        if (e.key === 'Enter') addCustomWatchSymbol('custom-symbol-input');
+      });
+      document.getElementById('btn-add-symbol-m').addEventListener('click', () => addCustomWatchSymbol('custom-symbol-input-m'));
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          const pubClosed = !state.wsPublic || state.wsPublic.readyState !== WebSocket.OPEN;
+          const fbClosed = !state.wsBinanceFallback || state.wsBinanceFallback.readyState !== WebSocket.OPEN;
+          if (pubClosed && fbClosed) {
+            connectLiveWebSockets();
+          }
+          loadActiveSymbolAndAnalyze(state.activeInstId, state.activeTf);
+        }
+      });
+
+      if (typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(() => scheduleChartDraw());
+        const wrap = document.getElementById('radar-canvas-wrap');
+        if (wrap) ro.observe(wrap);
+      }
+      window.addEventListener('resize', scheduleChartDraw);
+    }
+
+    function bootQuantRadar() {
+      bindEvents();
+      bindChartCrosshair();
+      renderWatchlistMatrix();
+
+      const bootMs = Math.max(1, Math.round(performance.now() - (window.__RADAR_BOOT_TS__ || 0)));
+      const modeTxt = isRunningStandalonePwa() ? 'iPhone 獨立桌面 App 模式' : '極速終端模式';
+      pushRadarEvent('🚀', `量化雷達 v3.3 啟動 (${bootMs}ms · ${modeTxt})`, '新增純 iPhone 一鍵複製完整程式碼與 GitHub 一鍵跳轉更新器');
+
+      calibrateOkxInstruments();
+      connectLiveWebSockets();
+      loadActiveSymbolAndAnalyze(state.activeInstId, state.activeTf).then(() => {
+        backgroundRadarSweepAll();
+      });
+
+      setInterval(() => {
+        if (document.visibilityState === 'visible') {
+          loadActiveSymbolAndAnalyze(state.activeInstId, state.activeTf);
+          backgroundRadarSweepAll();
+        }
+      }, 35000);
+    }
+
+    bootQuantRadar();
+  </script></body></html>
